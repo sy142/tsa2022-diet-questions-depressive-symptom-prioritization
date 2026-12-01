@@ -1,0 +1,13 @@
+Contrast,Difference in detection yield per 1000 eligible adults (95% CI) 10% capacity,Difference in detection yield per 1000 eligible adults (95% CI) 20% capacity,Difference in detection yield per 1000 eligible adults (95% CI) 30% capacity,Difference in weighted AUC (95% CI)
+Both diet questions (M1 − M0; primary contrast),"0.45 (−1.22, 2.04)","0.61 (−0.89, 2.23)","1.53 (−0.21, 2.21)","0.020 (0.011, 0.029)"
+Diet questions over M0,"","","",""
+Fruit question alone (M1F − M0),"0.30 (−1.26, 1.92)","0.54 (−0.81, 2.19)","1.63 (−0.04, 2.39)","0.020 (0.012, 0.029)"
+Vegetable or salad question alone (M1V − M0),"0.60 (−0.66, 1.61)","0.97 (−0.66, 1.72)","0.77 (−0.23, 1.58)","0.010 (0.004, 0.016)"
+Fruit question added to the vegetable or salad question (M1 − M1V),"−0.16 (−1.38, 1.34)","−0.36 (−1.14, 1.38)","0.77 (−0.58, 1.31)","0.011 (0.004, 0.018)"
+Vegetable or salad question added to the fruit question (M1 − M1F),"0.14 (−0.51, 0.73)","0.07 (−0.61, 0.54)","−0.10 (−0.84, 0.43)","0.000 (−0.002, 0.002)"
+Physical activity and social support questions,"","","",""
+Physical activity and social support questions without diet (MAS − M0),"2.02 (0.21, 3.56)","1.11 (−0.53, 2.71)","1.53 (0.09, 2.50)","0.022 (0.012, 0.031)"
+Both diet questions added to the physical activity and social support questions (M2 − MAS),"0.59 (−0.72, 2.24)","1.00 (−0.72, 2.27)","0.24 (−0.80, 1.35)","0.012 (0.005, 0.019)"
+
+"Note: M0, routine characteristics (sociodemographic and chronic-condition predictors); M1F and M1V, M0 plus the fruit or the vegetable or salad frequency question; M1, M0 plus both; MAS, M0 plus the physical activity and social support questions of M2; M2, M1 plus the same questions. Detection yield, selected PHQ-8-positive adults per 1000 eligible adults; at 10%, 20% and 30% capacity, 100, 200 and 300 of 1000 eligible adults are invited. First fold assignment only (primary contrast at 20% capacity across five assignments, 0.61–1.28); contrasts added after the primary analysis, without multiplicity adjustment. 95% CI, paired household bootstrap (2000 replicates), conditional on fitted models and folds. AUC, area under the receiver operating characteristic curve."
+

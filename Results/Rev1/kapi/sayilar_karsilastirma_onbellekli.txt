@@ -1,0 +1,22 @@
+Ortak alan: 2347; yalnız eskide: 0; yalnız yenide: 0
+altgrup                  ortak    630  aynı    565  en büyük sayısal fark 6.99441e-15  /altgrup/M1 − M0.gelir5.4.fark/alt: -0.143042578158484 → -0.143042578158477
+capa                     ortak      5  aynı      0  en büyük sayısal fark 1.03029e-13  /capa/phq2_2_yuzde: 20.2535723593651 → 20.253572359365
+dogrulama                ortak      5  aynı      5  en büyük sayısal fark 0  
+duyarlilik               ortak    216  aynı     40  en büyük sayısal fark 2.40252e-13  /duyarlilik/B.M2 − M1/ust: 2.88745720643001 → 2.88745720643025
+esitlik                  ortak    270  aynı    215  en büyük sayısal fark 2.02505e-13  /esitlik/M1.Total.D_kisitsiz/tahmin: 26.1968142100715 → 26.1968142100713
+gelir_gruplari           ortak     35  aynı     35  en büyük sayısal fark 0  
+grup470                  ortak      5  aynı      4  en büyük sayısal fark 9.9476e-14  /grup470/yuzde_hekim_agirlikli: 69.9021028881364 → 69.9021028881365
+hizmet_kapsami           ortak      4  aynı      3  en büyük sayısal fark 1.13687e-13  /hizmet_kapsami/hekim_temasi_agirlikli_yuzde: 71.2884532565296 → 71.2884532565295
+ince_izgara              ortak     24  aynı      8  en büyük sayısal fark 8.99281e-14  /ince_izgara/M2 − M1.0.3/en_buyuk: 1.64703984866533 → 1.64703984866524
+kapasite                 ortak    478  aynı    283  en büyük sayısal fark 7.03437e-13  /kapasite/senaryolar/0.3.PHQ2.D/ust: 48.2401358039311 → 48.2401358039304
+kategori_birlestirme     ortak      1  aynı      1  en büyük sayısal fark 0  
+katsayilar               ortak    222  aynı    222  en büyük sayısal fark 0  
+model_cekilisleri        ortak     24  aynı     12  en büyük sayısal fark 1.77636e-15  /model_cekilisleri/skorla_dogrulama/M1/en_buyuk_fark_eta: 2.66453525910038e-15 → 8.88178419700125e-16
+model_temelli            ortak      3  aynı      0  en büyük sayısal fark 3.79696e-14  /model_temelli/alt: -0.511367687624235 → -0.511367687624273
+oncel                    ortak      8  aynı      6  en büyük sayısal fark 1.02141e-14  /oncel/gun_blok_sd: 2.36174018974182 → 2.36174018974181
+orneklem                 ortak     14  aynı     14  en büyük sayısal fark 0  
+p                        ortak      1  aynı      0  en büyük sayısal fark 2.98372e-16  /p: 0.0456990658238413 → 0.045699065823841
+performans               ortak     45  aynı     17  en büyük sayısal fark 9.99201e-15  /performans/M0.oe/tahmin: 1.02211938060712 → 1.02211938060713
+table1                   ortak    311  aynı    209  en büyük sayısal fark 1.09424e-12  /table1/bisiklet.0/yuzde_toplam: 95.8302328696192 → 95.8302328696181
+tanilar                  ortak     25  aynı     23  en büyük sayısal fark 1.9984e-15  /tanilar/mc_delta/mc_en_buyuk_sapma: 0.114194875141632 → 0.114194875141634
+tavan                    ortak     21  aynı      5  en büyük sayısal fark 2.98428e-13  /tavan/kat_duzeyi/c0.10/D_kat_tavan: 45.6990658238413 → 45.699065823841

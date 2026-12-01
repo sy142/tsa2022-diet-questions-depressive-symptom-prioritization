@@ -1,0 +1,27 @@
+Measure,Strategy Random selection,Strategy M0,Strategy M1,Strategy M1F,Strategy M1V
+Detection yield per 1000 eligible adults at 20% capacity (95% CI),"","","","",""
+2025 wave,"21.0 (19.7, 22.4)","48.4 (44.6, 52.0)","50.0 (46.1, 53.7)","50.1 (46.1, 53.7)","50.0 (46.4, 53.8)"
+2022 wave,"9.1 (8.3, 10.0)","25.6 (22.9, 28.6)","26.2 (23.3, 29.4)","26.1 (23.4, 29.3)","26.6 (23.2, 29.2)"
+Difference from M0 in detection yield per 1000 eligible adults (95% CI),"","","","",""
+"10% capacity, 2025","−16.65 (−18.93, −14.27)",–,"3.88 (1.73, 5.84)","3.53 (1.33, 5.48)","1.05 (−0.39, 2.48)"
+"10% capacity, 2022","−10.74 (−12.70, −8.86)",–,"0.45 (−1.22, 2.04)","0.30 (−1.26, 1.92)","0.60 (−0.66, 1.61)"
+"20% capacity, 2025","−27.39 (−30.42, −24.36)",–,"1.57 (0.14, 3.31)","1.66 (0.10, 3.30)","1.55 (0.52, 2.98)"
+"20% capacity, 2022","−16.45 (−18.91, −14.23)",–,"0.61 (−0.89, 2.23)","0.54 (−0.81, 2.19)","0.97 (−0.66, 1.72)"
+"30% capacity, 2025","−31.96 (−34.99, −28.60)",–,"0.47 (−1.15, 2.30)","0.20 (−1.30, 2.06)","0.50 (−0.67, 1.77)"
+"30% capacity, 2022","−18.30 (−20.79, −16.03)",–,"1.53 (−0.21, 2.21)","1.63 (−0.04, 2.39)","0.77 (−0.23, 1.58)"
+Weighted AUC (95% CI),"","","","",""
+2025 wave,–,"0.716 (0.698, 0.733)","0.724 (0.707, 0.740)","0.724 (0.707, 0.740)","0.724 (0.707, 0.740)"
+2022 wave,–,"0.756 (0.733, 0.778)","0.776 (0.756, 0.796)","0.776 (0.756, 0.796)","0.765 (0.745, 0.786)"
+Difference from M0 in weighted AUC (95% CI),"","","","",""
+2025 wave,–,–,"0.008 (0.002, 0.014)","0.008 (0.002, 0.014)","0.008 (0.004, 0.012)"
+2022 wave,–,–,"0.020 (0.011, 0.029)","0.020 (0.012, 0.029)","0.010 (0.004, 0.016)"
+Calibration (95% CI),"","","","",""
+"Slope, 2025",–,"0.79 (0.73, 0.86)","0.79 (0.72, 0.85)","0.79 (0.72, 0.85)","0.81 (0.75, 0.88)"
+"Slope, 2022",–,"0.98 (0.88, 1.08)","0.97 (0.88, 1.06)",–,–
+"Intercept, 2025",–,"1.05 (0.97, 1.12)","1.05 (0.97, 1.13)","1.04 (0.97, 1.12)","1.04 (0.97, 1.12)"
+"Intercept, 2022",–,"0.02 (−0.08, 0.12)","0.02 (−0.08, 0.12)",–,–
+"Observed/expected ratio, 2025",–,"2.47 (2.32, 2.62)","2.44 (2.29, 2.59)","2.43 (2.28, 2.58)","2.45 (2.30, 2.60)"
+"Observed/expected ratio, 2022",–,"1.02 (0.93, 1.12)","1.02 (0.93, 1.11)",–,–
+
+"Note: Temporal validation: M0, M1, M1F and M1V were fitted once to the 2022 analysis sample (n = 12,842 in 7725 households; weighted prevalence of a PHQ-8 score ≥ 10, 4.57%) and applied unchanged to the eligible adults of the 2025 wave (n = 13,419 in 7699 households; 10.51%), without refitting or recalibration; invitations in 2025 follow the weighted quantile of the predicted probability in the full sample (no folds), with fractional inclusion at tied scores. Mapping: eligibility, the PHQ-8 items and scoring, the two diet questions and the 20 chronic conditions as in 2022; income groups rebuilt on the 2025 weighted distribution with the 2022 rule; education codes mapped to the same four levels; in 2025 the PHQ-8 item stem was reworded (“how often did you …” instead of “how often were you bothered by …”), with the items and response options unchanged. 2022 values: outer-fold predictions of the household-blocked cross-validation (first fold assignment) with selection within folds; calibration was not estimated for M1F and M1V. Detection yield, selected PHQ-8-positive adults per 1000 eligible adults; at 10%, 20% and 30% capacity, 100, 200 and 300 of 1000 eligible adults are invited; primary contrast, M1 − M0 at 20% capacity. Calibration intercept, intercept with the logit of the predicted probability as an offset; observed/expected, weighted. 95% CI: 2025, household bootstrap of the 2025 sample (2000 replicates) with the models held fixed; 2022, paired household bootstrap (2000 replicates), conditional on fitted models and folds. Both waves are cross-sectional. AUC, area under the receiver operating characteristic curve."
+

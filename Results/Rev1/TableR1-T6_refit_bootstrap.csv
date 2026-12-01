@@ -1,0 +1,12 @@
+Measure,Difference in detection yield per 1000 eligible adults 10% capacity,Difference in detection yield per 1000 eligible adults 20% capacity,Difference in detection yield per 1000 eligible adults 30% capacity,Difference in weighted AUC
+Conditional on fitted models and folds (submitted; 2000 replicates),"","","",""
+Difference (95% CI),"0.45 (−1.22, 2.04)","0.61 (−0.89, 2.23)","1.53 (−0.21, 2.21)","0.020 (0.011, 0.029)"
+Bootstrap SD,0.854,0.792,0.618,0.0046
+Monte Carlo error: lower limit; upper limit; SD,0.042; 0.032; 0.009,0.042; 0.045; 0.012,0.039; 0.041; 0.010,0.0003; 0.0002; 0.0001
+Models and folds refitted in each replicate (100 replicates; 0 failed),"","","",""
+Difference (95% CI),"0.45 (−0.79, 3.09)","0.61 (−0.98, 2.13)","1.53 (−0.54, 1.58)","0.020 (0.009, 0.029)"
+Bootstrap SD,1.036,0.819,0.581,0.0056
+Monte Carlo error: lower limit; upper limit; SD,0.152; 0.217; 0.078,0.117; 0.133; 0.057,0.121; 0.076; 0.040,0.0005; 0.0006; 0.0003
+
+"Note: Point estimates are those of the submitted analysis (first fold assignment). Conditional bootstrap: households resampled with the fitted models and fold assignments held fixed. Refitting bootstrap: households resampled with replacement, ten household-blocked folds rebuilt and M0 and M1 refitted in every fold of every replicate with the submitted priors and selection rule (1000 warm-up and 1500 sampling iterations, 4 chains); the number of replicates (B = 100) was fixed before any replicate difference was viewed. A replicate with a fit that did not converge after one refit (R-hat > 1.01 or divergent transitions) was counted as failed and not replaced. 95% CI, percentile; SD, standard deviation of the replicate differences. Monte Carlo error: replicates split into 10 equal groups; SD of the group values divided by √10. Detection yield, selected PHQ-8-positive adults per 1000 eligible adults. AUC, area under the receiver operating characteristic curve."
+

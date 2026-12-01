@@ -1,0 +1,26 @@
+Characteristic,All eligible adults,Invited by M0 and M1,Invited by M0 only (displaced when the diet questions are added),Invited by M1 only (added),Invited by neither
+Adults per 1000 eligible adults,1000.0,170.3,29.7,29.7,770.3
+Unweighted effective n,"12,842",2268,385,363,9826
+PHQ-8-positive adults per 1000 eligible adults,45.7,22.6,3.0,3.6,16.5
+"PHQ-8-positive share of the group, %",4.6,13.3,10.2,12.2,2.1
+"Fruit frequency, % of group","","","","",""
+Daily or more,39.6,"",52.6,–,""
+4–6 times per week,24.4,"",47.4,–,""
+1–3 times per week,27.8,"",0.0,49.4 [a],""
+Less than once a week,6.6,"",0.0,36.3,""
+Never,1.7,"",0.0,14.3,""
+"Vegetable or salad frequency, % of group","","","","",""
+Daily or more,43.8,"",54.9,21.6,""
+4–6 times per week,28.7,"",35.9,17.0,""
+1–3 times per week,23.6,"",9.2,31.4,""
+Less than once a week,3.1,"",0.0,19.6,""
+Never,0.8,"",0.0,10.4,""
+M0 rank position (weighted % of the fold ranked at or above),"","","","",""
+10th percentile,"","",13.3,21.1,""
+25th percentile,"","",15.7,22.1,""
+Median,"","",17.8,24.8,""
+75th percentile,"","",19.1,29.1,""
+90th percentile,"","",20.0,34.5,""
+
+"Note: Selection within each fold of the first fold assignment at 20% capacity (200 of 1000 eligible adults invited), as in the primary analysis; fractional inclusions at the boundary were paired by maximal overlap (Methods). No adult was included fractionally by both models. Effective n, sum of inclusion fractions. Rank position, weighted share of the fold with an M0 score at least as high as the adult's own. Percentages are weighted. The PHQ-8-positive rows of the two middle columns differ by the difference in detection yield at 20% capacity (3.6 − 3.0 per 1000). –, not shown (fewer than 20 observations).  [a] 1–3 times per week or more often; categories with fewer than 20 observations merged."
+
