@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import re
 from pathlib import Path
 
@@ -10,11 +11,13 @@ from matplotlib import patheffects as pe
 from PIL import Image
 
 KOK = Path(__file__).resolve().parents[1]
+REV1 = os.environ.get("LIFE1_REV1_FIGUR") == "1"
+SAYI_YAZIMI = REV1 or os.environ.get("LIFE1_SAYI_YAZIMI") == "1"
 VERI = KOK / "R_Data ve Python Data" / "figur_verileri"
 if not VERI.is_dir():
     VERI = KOK / "Figures" / "figur_verileri"
-SONUC = KOK / "Results"
-FIG = KOK / "Figures"
+SONUC = Path(os.environ["LIFE1_FIGUR_SONUC"]) if os.environ.get("LIFE1_FIGUR_SONUC") else (KOK / "Results" / "Rev1" if SAYI_YAZIMI else KOK / "Results")
+FIG = Path(os.environ["LIFE1_FIGUR_KLASORU"]) if os.environ.get("LIFE1_FIGUR_KLASORU") else (KOK / "Figures" / "Rev1" if SAYI_YAZIMI else KOK / "Figures")
 FIG_EK = FIG / "Supplementary"
 ETIKET = json.loads((KOK / "Codes" / "etiketler.json").read_text(encoding="utf-8"))
 
@@ -25,7 +28,16 @@ TEK = 8.5 * CM
 
 FONT_KLASORU = KOK / "Codes" / "fonts"
 YAZI_TIPI = "Lato"
-EN_KUCUK_PUNTO = 7.0
+EN_KUCUK_PUNTO = 8.0 if REV1 else 7.0
+PUNTO = {"kucuk": 8.0, "lejant": 8.0, "isaret": 8.0, "eksen": 9.0, "baslik": 9.0} if REV1 else {"kucuk": 7.0, "lejant": 7.0, "isaret": 7.5, "eksen": 8.0, "baslik": 8.5}
+BIN = "1000" if SAYI_YAZIMI else "1,000"
+IKI_BIN = "2000" if SAYI_YAZIMI else "2,000"
+BANT_ALFA = 1.0 if REV1 else 0.8
+ISARET = {"M0": "o", "M1": "o", "M2": "s"}
+ISARET_DOLU = {"M0": False, "M1": True, "M2": True}
+ISARET_KAYMA = {"M0": 0.0, "M1": 2.0, "M2": 4.0}
+POZITIF = "PHQ-8-positive" if SAYI_YAZIMI else "PHQ-8–positive"
+KENAR_MM = {"sag": 2.0, "diger": 1.0} if REV1 else {"sag": 0.0, "diger": 0.0}
 
 MUREKKEP = "#1A1A20"
 IKINCIL = "#4F4F56"
@@ -91,12 +103,12 @@ def stil_kur():
         "mathtext.cal": ad,
         "mathtext.fallback": None,
         "axes.unicode_minus": True,
-        "font.size": 8,
-        "axes.titlesize": 8.5,
-        "axes.labelsize": 8,
-        "xtick.labelsize": 7.5,
-        "ytick.labelsize": 7.5,
-        "legend.fontsize": 7.5,
+        "font.size": PUNTO["eksen"],
+        "axes.titlesize": PUNTO["baslik"],
+        "axes.labelsize": PUNTO["eksen"],
+        "xtick.labelsize": PUNTO["isaret"],
+        "ytick.labelsize": PUNTO["isaret"],
+        "legend.fontsize": PUNTO["isaret"],
         "axes.edgecolor": SOLUK,
         "axes.labelcolor": MUREKKEP,
         "axes.linewidth": 0.5,
@@ -123,6 +135,12 @@ def stil_kur():
         "lines.solid_capstyle": "round",
         "lines.dash_capstyle": "round",
     })
+
+
+def bicim_sayi(x, d=0):
+    r = round(float(x), d)
+    s = f"{abs(r):,.{d}f}" if abs(r) >= 10000 else f"{abs(r):.{d}f}"
+    return ("−" if float(x) < 0 else "") + s
 
 
 def panel_etiketi(ax, harf, x=-0.02, y=1.02):
@@ -163,9 +181,11 @@ def cakisma_denetle(fig, ad, pay=1.0):
             if gx > pay and gy > pay:
                 bulunan.append((kutular[i][0].get_text()[:40], kutular[j][0].get_text()[:40]))
     gw, gh = fig.bbox.width, fig.bbox.height
-    tasan = [tt.get_text()[:40] for tt, kt in kutular if kt.x0 < 0 or kt.y0 < 0 or kt.x1 > gw or kt.y1 > gh]
+    sag = KENAR_MM["sag"] / 25.4 * fig.dpi
+    diger = KENAR_MM["diger"] / 25.4 * fig.dpi
+    tasan = [tt.get_text()[:40] for tt, kt in kutular if kt.x0 < diger or kt.y0 < diger or kt.x1 > gw - sag or kt.y1 > gh - diger]
     if tasan:
-        raise ValueError(f"{ad}: figür sınırından taşan yazı: {tasan}")
+        raise ValueError(f"{ad}: figür kenarına sağda {KENAR_MM['sag']} mm, öteki kenarlarda {KENAR_MM['diger']} mm'den yakın yazı: {tasan}")
     for x, y in bulunan:
         print(f"UYARI {ad}: yazı çakışması: {x!r} ~ {y!r}")
     return bulunan
@@ -174,8 +194,14 @@ def cakisma_denetle(fig, ad, pay=1.0):
 DENETIM = []
 
 
+def etkin_punto(t):
+    yazi = t.get_text()
+    alt_simge = yazi.count("$") >= 2 and re.search(r"\$[^$]*[_^][^$]*\$", yazi) is not None
+    return t.get_fontsize() * (0.7 if (alt_simge and REV1) else 1.0)
+
+
 def punto_denetle(fig, ad):
-    puntolar = [t.get_fontsize() for t in fig.findobj(mpl.text.Text) if t.get_visible() and t.get_text().strip()]
+    puntolar = [etkin_punto(t) for t in fig.findobj(mpl.text.Text) if t.get_visible() and t.get_text().strip()]
     kucuk = sorted({round(p, 2) for p in puntolar if p < EN_KUCUK_PUNTO - 1e-9})
     if kucuk:
         raise ValueError(f"{ad}: {EN_KUCUK_PUNTO} pt altında yazı var: {kucuk}")

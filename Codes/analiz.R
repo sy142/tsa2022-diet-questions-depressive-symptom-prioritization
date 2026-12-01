@@ -5,6 +5,7 @@ suppressPackageStartupMessages({
   library(arrow)
   library(jsonlite)
 })
+source("Codes/veri_kur.R")
 set.seed(20261101)
 baslangic <- Sys.time()
 ddir <- "R_Data ve Python Data"
@@ -50,10 +51,11 @@ if (!file.exists(sozluk_rds)) {
 sozluk_env <- list2env(readRDS(sozluk_rds))
 kmap <- sozluk_env$kmap
 vlab <- sozluk_env$vlab
-phq_mad <- c("ZEVK_DUYMA", "BUNALIM", "UYKU_SORUN", "YORGUNLUK", "ISTAHSIZLIK", "DEGERSIZ_HISSETME", "KONSANTRASYON_PRB", "HUZURSUZLUK")
-mh_degisken <- c("SON12AY_PSIKOLOG", "SON12AY_PSIKOTERAPIST", "SON12AY_PSIKIYATRIST")
+phq_mad <- phq_maddeleri
+mh_degisken <- ruh_sagligi_degiskenleri
 kronik_tum <- grep("^KRONIKHAST_", names(d), value = TRUE)
 kronik_say <- setdiff(kronik_tum, c("KRONIKHAST_DEPRESYON", "KRONIKHAST_MADDEKUL"))
+stopifnot(setequal(kronik_say, kronik_liste_2022))
 kullanilan <- c("YAS", "CINSIYET", "EGITIM", "HANE_GELIR_GRUP", phq_mad, "AILE_PRTS_HEK_HIZALMDRM", mh_degisken, kronik_tum, "MEYVE_YEMESIKLIK", "SEBZE_SALATA_YEMESIKLIK",
                 "YURUME_10DAK_GUN", "BISIKLET_GUN", "SPOR_GUN", "GUNLUK_FAALIYETDURUM", "GUVENILIR_YAKIN", "CEVRE_ILGI", "KOMSU_YARDIM", "hane", "FERTNO", "FERTFAKTOR")
 sozluk_tab <- data.table(degisken = kullanilan, soru = vapply(kullanilan, function(v) if (is.null(vlab[[v]])) "" else vlab[[v]], ""),
@@ -73,7 +75,7 @@ kontrol <- function(ad, beklenen, bulunan, tol = 0, kaynak = "talimat Bölüm 0"
                                           fark = if (is.na(fark)) "" else format(round(fark, 4)), tolerans = tol, durum = if (durum) "Tuttu" else "Tutmadı")
   invisible(durum)
 }
-d[, w := as.numeric(gsub(",", ".", FERTFAKTOR, fixed = TRUE))]
+d[, w := agirlik_cevir(FERTFAKTOR)]
 d[, yas := as.integer(YAS)]
 d[, id := paste(hane, FERTNO, sep = "_")]
 agirlik_ozet <- d[, .(n = .N, eksik = sum(is.na(w)), sifir_negatif = sum(w <= 0, na.rm = TRUE), virgullu = sum(grepl(",", FERTFAKTOR, fixed = TRUE)),
@@ -81,22 +83,10 @@ agirlik_ozet <- d[, .(n = .N, eksik = sum(is.na(w)), sifir_negatif = sum(w <= 0,
                       q75 = quantile(w, 0.75), en_buyuk = max(w), toplam = sum(w))]
 print(agirlik_ozet)
 fwrite(agirlik_ozet, "Results/denetim/agirlik_ozeti.csv")
-puan_etiket <- c("Hic", "Bazi gunler", "Bir haftadan fazla", "Neredeyse her gun")
-for (v in phq_mad) {
-  et <- etiket_coz(v)
-  stopifnot(all(is.na(d[[v]]) | !is.na(et)))
-  set(d, j = paste0("p_", v), value = match(et, puan_etiket) - 1L)
-}
+puan_etiket <- phq_puan_etiketleri
+phq_puanla(d, kmap, phq_mad, puan_etiket)
 stopifnot(identical(kmap$ZEVK_DUYMA[[1]][match(puan_etiket, kmap$ZEVK_DUYMA[[2]])], c("6", "16", "17", "18")))
-d[, phq8 := Reduce(`+`, .SD), .SDcols = paste0("p_", phq_mad)]
-d[, phq2 := p_ZEVK_DUYMA + p_BUNALIM]
-d[, phq_pos := as.integer(phq8 >= 10)]
-d[, mh_temas := Reduce(`|`, lapply(.SD, function(x) x %in% "1")), .SDcols = mh_degisken]
-d[, mh_hepsi_hayir := Reduce(`&`, lapply(.SD, function(x) x %in% "2")), .SDcols = mh_degisken]
-d[, hekim := AILE_PRTS_HEK_HIZALMDRM %in% "3"]
-d[, uygun := yas >= 18 & hekim & !mh_temas]
-d[, uygun_hayir_tanimi := yas >= 18 & hekim & mh_hepsi_hayir]
-d[, gunluk_degil_ikisi := !(MEYVE_YEMESIKLIK %in% "7") & !(SEBZE_SALATA_YEMESIKLIK %in% "7")]
+uygunluk_isaretle(d, mh_degisken)
 a18 <- d[yas >= 18]
 u0 <- d[uygun == TRUE]
 kontrol("Ham CSV md5'i parquet'in okunduğu dosyayla aynı", okuma[1], csv_md5_simdi, kaynak = "analist")
@@ -155,24 +145,22 @@ print(eksik_veri[eksik_n > 0 | degisken == "EGITIM"])
 fwrite(eksik_veri, "Results/denetim/eksik_veri.csv")
 
 u <- copy(u0)
-u[, yas_g := factor(cut(yas, c(17, 34, 49, 64, Inf), labels = FALSE), levels = 1:4)]
-u[, cins := factor(CINSIYET, levels = c("1", "2"))]
-egitim_esle <- data.table(kod = c("6", "1", "2", "31", "32", "33", "4", "511", "512", "52", "53", "99"), egitim = c(1L, 1L, 1L, 2L, 2L, 2L, 3L, 4L, 4L, 4L, 4L, NA))
+egitim_esle <- data.table(kod = egitim_kodlari, egitim = egitim_duzeyleri)
 egitim_esle[, etiket_kmap := etiket_coz("EGITIM", kod)]
 egitim_esle[, etiket_en := c("cannot read or write", "no school completed", "primary school", "general lower secondary", "vocational or technical lower secondary",
                              "8-year primary education", "general, vocational or technical upper secondary", "2- or 3-year higher education", "4-year higher education or faculty",
                              "master's degree", "doctorate", "unknown")]
 stopifnot(all(u$EGITIM %in% egitim_esle$kod))
-u[, egitim := factor(egitim_esle$egitim[match(EGITIM, egitim_esle$kod)], levels = 1:4)]
-gb <- u[!is.na(HANE_GELIR_GRUP), .(n = .N, w = sum(w)), keyby = .(bant = as.integer(HANE_GELIR_GRUP))]
-gb[, `:=`(pay = w / sum(w), kum_pay = cumsum(w) / sum(w))]
-gelir_kesim <- vapply(c(0.2, 0.4, 0.6, 0.8), function(t) gb$bant[which.min(abs(gb$kum_pay - t))], 0L)
-gb[, gelir5 := 1L + vapply(bant, function(b) sum(b > gelir_kesim), 0L)]
+gelir_kurulum <- gelir_bantlari_kur(u$HANE_GELIR_GRUP, u$w)
+gb <- gelir_kurulum$gb
+gelir_kesim <- gelir_kurulum$kesim
 gb[, etiket_kmap := etiket_coz("HANE_GELIR_GRUP", as.character(bant))]
 print(gb)
 fwrite(gb, "Results/denetim/gelir_bantlari.csv")
 kontrol("Gelir grubu kesimleri (son bantlar)", "10, 13, 17, 19", paste(gelir_kesim, collapse = ", "), kaynak = "talimat Bölüm 4")
-u[, gelir5 := factor(gb$gelir5[match(as.integer(HANE_GELIR_GRUP), gb$bant)], levels = 1:5)]
+siklik_sira <- siklik_sirasi
+stopifnot(identical(etiket_coz("MEYVE_YEMESIKLIK", siklik_sira)[1], "Gunde bir kere ya da daha fazla"), identical(etiket_coz("MEYVE_YEMESIKLIK", siklik_sira)[5], "Hic"))
+ongorucu_kur(u, gb, kronik_say)
 tl_sayi <- function(x) formatC(as.numeric(x), format = "d", big.mark = ",")
 gelir_grup <- gb[, .(bantlar = if (min(bant) == max(bant)) as.character(min(bant)) else paste0(min(bant), "–", max(bant)), n = sum(n), agirlikli_yuzde = round(100 * sum(w) / sum(gb$w), 2),
                      tl_alt = as.numeric(gsub(" - .*| TL|\\+", "", etiket_kmap[1])), tl_ust = as.numeric(gsub(".* - | TL|\\+", "", etiket_kmap[.N])),
@@ -180,12 +168,6 @@ gelir_grup <- gb[, .(bantlar = if (min(bant) == max(bant)) as.character(min(bant
 gelir_grup[, tl_aralik := fifelse(acik_uclu, paste0("≥", tl_sayi(tl_alt), " TL"), paste0(tl_sayi(tl_alt), "–", tl_sayi(tl_ust), " TL"))]
 print(gelir_grup)
 fwrite(gelir_grup, "Results/denetim/gelir_gruplari.csv")
-u[, kronik_n := Reduce(`+`, lapply(.SD, function(x) as.integer(x %in% "1"))), .SDcols = kronik_say]
-u[, kronik := factor(pmin(kronik_n, 3L), levels = 0:3)]
-siklik_sira <- c("7", "3", "4", "5", "6")
-stopifnot(identical(etiket_coz("MEYVE_YEMESIKLIK", siklik_sira)[1], "Gunde bir kere ya da daha fazla"), identical(etiket_coz("MEYVE_YEMESIKLIK", siklik_sira)[5], "Hic"))
-u[, meyve := factor(MEYVE_YEMESIKLIK, levels = siklik_sira)]
-u[, sebze := factor(SEBZE_SALATA_YEMESIKLIK, levels = siklik_sira)]
 for (v in c("YURUME_10DAK_GUN", "BISIKLET_GUN", "SPOR_GUN")) set(u, j = tolower(sub("_.*", "", v)), value = as.integer(u[[v]]))
 gun_aralik <- u[, .(yurume = paste(range(yurume), collapse = "–"), bisiklet = paste(range(bisiklet), collapse = "–"), spor = paste(range(spor), collapse = "–"))]
 kontrol("Gün sayıları aralığı (yürüme, bisiklet, spor)", "0–7, 0–7, 0–7", paste(unlist(gun_aralik), collapse = ", "), kaynak = "talimat Bölüm 4")
@@ -466,7 +448,7 @@ fwrite(kat_ozet, "Results/denetim/kat_ozeti.csv")
 kontrol("CV sızıntısı: birden çok katta yer alan hane (5 tekrar)", 0, sum(vapply(1:5, function(r) a[, uniqueN(get(paste0("kat_r", r))), by = hh][V1 > 1, .N], 0L)), kaynak = "talimat Bölüm 13")
 cv_dir <- file.path(odir, "cv")
 dir.create(cv_dir, showWarnings = FALSE, recursive = TRUE)
-model_anahtar <- substr(rlang::hash(list(Xa, a$phq_pos, a$w, a$hh, as.matrix(a[, paste0("kat_r", 1:5), with = FALSE]), sd_b_ana, sd_b_genis, sag, deparse(prior_kur))), 1, 8)
+model_anahtar <- Sys.getenv("LIFE1_MODEL_ANAHTARI", substr(rlang::hash(list(Xa, a$phq_pos, a$w, a$hh, as.matrix(a[, paste0("kat_r", 1:5), with = FALSE]), sd_b_ana, sd_b_genis, sag, deparse(prior_kur))), 1, 8))
 cv_dosya <- function(j) file.path(cv_dir, sprintf("%s_%s_r%d_k%02d_w%d_s%d_t%d_%s.rds", j$model, j$varyant, j$tekrar, j$kat, j$warmup, j$ornek, j$tohum, model_anahtar))
 cv_is <- function(j) {
   dosya <- cv_dosya(j)
@@ -563,8 +545,8 @@ sure_ekle("pilot", t0)
 t0 <- Sys.time()
 tam_modeller <- list()
 tam_tani <- list()
-for (m in c("M0", "M1", "M2")) {
-  dosya <- file.path(odir, sprintf("tam_%s_w1000_s1500_t%d_%s.rds", m, 20261110L + match(m, c("M0", "M1", "M2")), model_anahtar))
+tam_uydur <- function(m, tohum, sutun = sag[[m]], veri = a, dosya = file.path(odir, sprintf("tam_%s_w1000_s1500_t%d_%s.rds", m, tohum, model_anahtar))) {
+  if (!file.exists(dosya) && Sys.getenv("LIFE1_SADECE_ONBELLEK") == "1") stop("Önbellekte tam veri modeli yok (LIFE1_SADECE_ONBELLEK = 1): ", dosya)
   if (!file.exists(dosya)) {
     warmup <- 1000L
     ornek <- 1500L
@@ -572,9 +554,9 @@ for (m in c("M0", "M1", "M2")) {
     deneme <- list()
     repeat {
       t1 <- Sys.time()
-      fit <- brm_kur(a, sag[[m]], sd_b_ana, iter = warmup + ornek, warmup = warmup, tohum = 20261110L + match(m, c("M0", "M1", "M2")), adapt_delta = ad)
-      if (nrow(fit$data) != nrow(a)) stop("brms satır düşürdü: ", m)
-      tn <- cbind(data.table(model = m, varyant = "tam veri", n_egitim = nrow(a)), tani_f(fit, sag[[m]]), warmup = warmup, ornek = ornek, adapt_delta = ad,
+      fit <- brm_kur(veri, sutun, sd_b_ana, iter = warmup + ornek, warmup = warmup, tohum = tohum, adapt_delta = ad)
+      if (nrow(fit$data) != nrow(veri)) stop("brms satır düşürdü: ", m)
+      tn <- cbind(data.table(model = m, varyant = "tam veri", n_egitim = nrow(veri)), tani_f(fit, sutun), warmup = warmup, ornek = ornek, adapt_delta = ad,
                   dakika = as.numeric(difftime(Sys.time(), t1, units = "mins")))
       deneme[[length(deneme) + 1]] <- tn
       if (yakinsama_ok(tn) || length(deneme) >= 3) break
@@ -585,6 +567,10 @@ for (m in c("M0", "M1", "M2")) {
     attr(fit, "tani") <- rbindlist(deneme)
     saveRDS(fit, dosya)
   }
+  dosya
+}
+for (m in c("M0", "M1", "M2")) {
+  dosya <- tam_uydur(m, 20261110L + match(m, c("M0", "M1", "M2")))
   tam_modeller[[m]] <- readRDS(dosya)
   tam_tani[[m]] <- attr(tam_modeller[[m]], "tani")
 }
@@ -676,10 +662,11 @@ sure_ekle("tam veri modelleri", t0)
 t0 <- Sys.time()
 eksik_is <- plan_cv[!file.exists(cv_dosya(plan_cv))]
 cat("CV: planlanan", nrow(plan_cv), "uyum, eksik", nrow(eksik_is), "\n")
+if (nrow(eksik_is) && Sys.getenv("LIFE1_SADECE_ONBELLEK") == "1") stop("Önbellekte eksik CV uyumu var (LIFE1_SADECE_ONBELLEK = 1): ", nrow(eksik_is))
 if (nrow(eksik_is)) {
   ilerleme <- "Results/log/cv_ilerleme.txt"
   cat(format(Sys.time()), "CV başladı, eksik uyum:", nrow(eksik_is), "\n", file = ilerleme, append = TRUE)
-  plan(multisession, workers = 4L)
+  plan(multisession, workers = as.integer(Sys.getenv("LIFE1_ISCI_CV", "4")))
   invisible(future_map(split(eksik_is, by = "sira"), function(j) {
     r <- cv_is(as.list(j))
     cat(format(Sys.time()), basename(r), "\n", file = ilerleme, append = TRUE)
@@ -903,7 +890,7 @@ kontrol("Bootstrap: her tekrarda yeniden örneklenen hane sayısı = H", 0L, sum
 boot_dosya <- file.path(odir, sprintf("boot_sonuc_B%d_t%d_%s.rds", B_boot, boot_tohum, substr(rlang::hash(list(skor, tabaka, kap_izgara, kap3, y, w, hh_i, esit_tabaka, as.matrix(a[, grup_deg, with = FALSE]), Mh, deparse(secim_kesri), deparse(tabakali_secim), deparse(olcu_tablo))), 1, 10)))
 if (!file.exists(boot_dosya)) {
   parcalar <- split(seq_len(B_boot), ceiling(seq_len(B_boot) / 50L))
-  plan(multisession, workers = 14L)
+  plan(multisession, workers = as.integer(Sys.getenv("LIFE1_ISCI_BOOT", "14")))
   bs <- future_map(parcalar, function(cols) olcu_tablo(w * Mh[hh_i, cols, drop = FALSE], cols),
                    .options = furrr_options(seed = NULL, scheduling = Inf, packages = "data.table"))
   plan(sequential)
@@ -1154,7 +1141,7 @@ kontrol("Ağırlıklı AUC: WeightedROC ile ağırlıklı Mann–Whitney özdeş
 perf_dosya <- file.path(odir, sprintf("perf_boot_%s.rds", substr(rlang::hash(list(perf_skor, y, w, hh_i, Mh, deparse(kal_f), deparse(auc_agirlikli))), 1, 10)))
 if (!file.exists(perf_dosya)) {
   parcalar <- split(seq_len(B_boot), ceiling(seq_len(B_boot) / 100L))
-  plan(multisession, workers = 14L)
+  plan(multisession, workers = as.integer(Sys.getenv("LIFE1_ISCI_BOOT", "14")))
   pb <- future_map(parcalar, function(cols) {
     Wm <- w * Mh[hh_i, cols, drop = FALSE]
     au <- sapply(perf_skor, function(s) auc_agirlikli(s, y, Wm))
@@ -1257,7 +1244,7 @@ simge_uygula <- function(ft, disp, notlar, ust_lab = NULL) {
 tablo_yaz <- function(ft, dosya, baslik, yatay = FALSE) {
   doc <- read_docx()
   doc <- body_set_default_section(doc, prop_section(page_size = page_size(orient = if (yatay) "landscape" else "portrait"), page_margins = page_mar(top = 0.8, bottom = 0.8, left = 0.8, right = 0.8)))
-  etiket <- regmatches(baslik, regexpr("^Table S?[0-9]+[ab]?\\.", baslik))
+  etiket <- regmatches(baslik, regexpr("^Table (S?[0-9]+[ab]?|R1-T[0-9]+)\\.", baslik))
   doc <- body_add_fpar(doc, fpar(ftext(etiket, prop = fp_text(font.family = yazi_tipi_t, font.size = 10, bold = TRUE)),
                                  ftext(substring(baslik, nchar(etiket) + 1), prop = fp_text(font.family = yazi_tipi_t, font.size = 10))))
   doc <- body_add_flextable(doc, ft)

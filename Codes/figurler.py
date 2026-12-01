@@ -11,8 +11,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 
-from figur_stili import (ACIK, BANT, BANT_M1, CIZGI, CM, DENETIM, DIKEY, EK_TAM, ETIKET, IKINCIL, KAGIT, MUREKKEP, RENK, SOLUK, SONUC, TAM, TEK, VERI, YAZI_TIPI, kaydet,
-                         panel_etiketi, panel_etiketi_fig, stil_kur)
+from figur_stili import (ACIK, BANT, BANT_ALFA, BANT_M1, BIN, CIZGI, IKI_BIN, SAYI_YAZIMI, CM, DENETIM, DIKEY, EK_TAM, ETIKET, IKINCIL, ISARET, ISARET_DOLU, ISARET_KAYMA, KAGIT, MUREKKEP, PUNTO, RENK, REV1, SOLUK,
+                         POZITIF, SONUC, TAM, TEK, VERI, YAZI_TIPI, kaydet, bicim_sayi, panel_etiketi, panel_etiketi_fig, stil_kur)
 
 stil_kur()
 ST = ETIKET["strateji"]
@@ -27,7 +27,17 @@ def sabit(kalem):
 
 
 def bicim(n):
-    return f"{int(n):,}"
+    return bicim_sayi(n) if SAYI_YAZIMI else f"{int(n):,}"
+
+
+def model_cizgisi(a_, c, D, st, lw, **kw):
+    if REV1 and st in ISARET:
+        kayma = ISARET_KAYMA[st]
+        isaret_i = [i for i, cc in enumerate(c) if abs((cc - kayma) - round((cc - kayma) / 10) * 10) < 1e-9 and cc >= 10]
+        dolu = ISARET_DOLU[st]
+        return a_.plot(c, D, color=RENK[st], linestyle=CIZGI[st], linewidth=lw, marker=ISARET[st], markevery=isaret_i, markersize=3.8,
+                       markerfacecolor=RENK[st] if dolu else "white", markeredgecolor=RENK[st], markeredgewidth=1.0, **kw)
+    return a_.plot(c, D, color=RENK[st], linestyle=CIZGI[st], linewidth=lw, **kw)
 
 
 def kutu(ax, x, y, g, y_, yuz, kenar, lw=0.8, r=0.02):
@@ -102,7 +112,7 @@ def figur1():
     for metin, yy, hh in adimlar_b[:2]:
         bx.text(0.81, yy + hh / 2, metin, ha="center", va="center", fontsize=7.0, color=MUREKKEP, linespacing=1.25)
     bx.text(0.81, adimlar_b[2][1] + adimlar_b[2][2] - 0.033, "Detailed assessment", ha="center", va="top", fontsize=7.0, color=MUREKKEP)
-    bx.text(0.81, adimlar_b[2][1] + 0.02, "Detection yield: selected\nPHQ-8–positive adults\nper 1,000 eligible adults", ha="center", va="bottom", fontsize=7.0, color=IKINCIL, linespacing=1.2)
+    bx.text(0.81, adimlar_b[2][1] + 0.02, f"Detection yield: selected\n{POZITIF} adults\nper {BIN} eligible adults", ha="center", va="bottom", fontsize=7.0, color=IKINCIL, linespacing=1.2)
     ok(bx, 0.565, 0.80, 0.625, 0.80)
     ok(bx, 0.81, 0.725 - 0.002, 0.81, 0.525 + 0.15 + 0.003)
     ok(bx, 0.81, 0.525 - 0.002, 0.81, 0.26 + 0.215 + 0.003)
@@ -123,7 +133,7 @@ def figur2():
     p2 = pd.read_csv(VERI / "phq2_3_noktasi.csv").set_index("olcu")
     p = sabit("p")
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(TAM, 9.0 * CM), gridspec_kw={"width_ratios": [1.12, 1], "wspace": 0.34})
-    fig.subplots_adjust(left=0.085, right=0.985, bottom=0.14, top=0.80)
+    fig.subplots_adjust(left=0.098 if REV1 else 0.085, right=0.962 if REV1 else 0.985, bottom=0.14, top=0.785 if REV1 else 0.80)
     for a_ in (ax, bx):
         a_.grid(axis="x", visible=False)
         for k in (10, 20, 30):
@@ -137,46 +147,55 @@ def figur2():
         x = eg[eg.strateji == st].sort_values("c")
         c = 100 * x.c.to_numpy()
         lw = 1.6 if st in ("M0", "M1", "M2") else 1.15
-        ax.plot(c, x.D, color=RENK[st], linestyle=CIZGI[st], linewidth=lw, label=ST[st], zorder=3 if st == "M1" else 2)
+        model_cizgisi(ax, c, x.D.to_numpy(), st, lw, label=ST[st], zorder=3 if st == "M1" else 2)
     ax.plot(100 * p2.loc["c", "tahmin"], p2.loc["D", "tahmin"], marker="D", markersize=4.6, color=RENK["PHQ2"], markerfacecolor="white", markeredgewidth=1.1, zorder=5, linestyle="none")
     ax.plot([], [], marker="D", markersize=4.6, color=RENK["PHQ2"], markerfacecolor="white", markeredgewidth=1.1, linestyle="none", label=ST["PHQ2_3"])
-    ax.text(100 * p2.loc["c", "tahmin"] + 1.6, p2.loc["D", "tahmin"] - 2.2, f"PHQ-2 ≥ 3 (c = {100 * p2.loc['c', 'tahmin']:.1f}%)", fontsize=7.0, color=MUREKKEP, ha="left", va="center",
-            bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"), zorder=6)
+    ax.text(100 * p2.loc["c", "tahmin"] + 1.6, p2.loc["D", "tahmin"] - 2.2, f"PHQ-2 ≥ 3 (c = {100 * p2.loc['c', 'tahmin']:.1f}%)", fontsize=PUNTO["kucuk"], color=MUREKKEP, ha="left", va="center",
+            bbox=None if REV1 else dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"), zorder=6)
     for k in (10, 20, 30):
-        ax.text(k + 0.4, 1.0, f"{k}%", fontsize=7.0, color=IKINCIL, ha="left", va="bottom")
+        ax.text(k + 0.4, 1.0, f"{k}%", fontsize=PUNTO["kucuk"], color=IKINCIL, ha="left", va="bottom")
     ax.set_xlim(0, 51)
-    ax.set_ylim(0, 50)
+    ax.set_ylim(0, 53 if REV1 else 50)
     ax.set_xticks([2, 10, 20, 30, 40, 50])
     ax.set_xlabel("Assessment capacity, % of eligible adults invited")
-    ax.set_ylabel("PHQ-8–positive adults selected\nper 1,000 eligible adults")
+    ax.set_ylabel(f"{POZITIF} adults selected\nper {BIN} eligible adults")
     h, l = ax.get_legend_handles_labels()
     sira_l = [ST[k] for k in ("M0", "M1", "M2", "PHQ2", "PHQ2_3", "rastgele", "ideal", "ideal_kat")]
     hl = sorted(zip(h, l), key=lambda t: sira_l.index(t[1]))
-    ax.legend([t[0] for t in hl], [t[1] for t in hl], loc="lower left", bbox_to_anchor=(-0.02, 1.01), ncol=2, fontsize=7.0, handlelength=2.4, labelspacing=0.3, columnspacing=0.9,
+    ax.legend([t[0] for t in hl], [t[1] for t in hl], loc="lower left", bbox_to_anchor=(-0.02, 1.01), ncol=2, fontsize=PUNTO["kucuk"], handlelength=2.4, labelspacing=0.3, columnspacing=0.9,
               handletextpad=0.5, borderaxespad=0.0)
-    ax.text(50.5, 1000 * p + 0.8, f"Plateau: 1,000 × p = {1000 * p:.1f}", ha="right", va="bottom", fontsize=7.0, color=IKINCIL)
-    panel_etiketi_fig(fig, "a", 0.004, 0.995)
+    ax.text(50.5, 1000 * p + 0.8, f"Plateau: {BIN} × p = {1000 * p:.1f}", ha="right", va="bottom", fontsize=PUNTO["kucuk"], color=IKINCIL)
+    if REV1:
+        ax.text(0.015, 0.985, "(a)", transform=ax.transAxes, fontsize=11, fontweight="bold", ha="left", va="top", color=MUREKKEP, zorder=6)
+    else:
+        panel_etiketi_fig(fig, "a", 0.004, 0.995)
     x = fk[fk.karsilastirma == "M1 − M0"].sort_values("c")
     c = 100 * x.c.to_numpy()
-    bx.axhspan(-1, 1, color=BANT, zorder=0.2, linewidth=0, label="±1 per 1,000 (practical-importance bound)")
-    bx.axhline(0, color=IKINCIL, linewidth=0.7, zorder=1)
+    bx.axhspan(-1, 1, color=BANT, zorder=0.2, linewidth=0, label=f"±1 per {BIN} (practical-importance bound)")
+    bx.axhline(0, color=MUREKKEP if REV1 else IKINCIL, linewidth=0.8 if REV1 else 0.7, zorder=1)
     for s in (-1, 1):
-        bx.axhline(s, color=SOLUK, linewidth=0.6, linestyle=(0, (3, 2)), zorder=1)
-    bx.fill_between(c, x.alt, x.ust, color=BANT_M1, alpha=0.8, linewidth=0, zorder=2, label="Pointwise 95% bootstrap CI")
-    bx.plot(c, x.fark, color=RENK["M1"], linewidth=1.6, zorder=3, label="Δ(c) = D$_{\\mathrm{M1}}$(c) − D$_{\\mathrm{M0}}$(c)")
+        bx.axhline(s, color=IKINCIL if REV1 else SOLUK, linewidth=0.7 if REV1 else 0.6, linestyle=(0, (3, 2)), zorder=1)
+    bx.fill_between(c, x.alt, x.ust, color=BANT_M1, alpha=BANT_ALFA, linewidth=0, zorder=2, label="Pointwise 95% bootstrap CI")
+    bx.plot(c, x.fark, color=RENK["M1"], linewidth=1.6, zorder=3, label="Δ(c), M1 − M0" if REV1 else "Δ(c) = D$_{\\mathrm{M1}}$(c) − D$_{\\mathrm{M0}}$(c)")
     r = x[np.isclose(x.c, 0.20)].iloc[0]
-    bx.errorbar([20], [r.fark], yerr=[[r.fark - r.alt], [r.ust - r.fark]], fmt="o", color=RENK["M1"], markersize=4, markerfacecolor="white", markeredgewidth=1.1, elinewidth=1.0, capsize=2, zorder=4)
+    if REV1:
+        bx.errorbar([20], [r.fark], yerr=[[r.fark - r.alt], [r.ust - r.fark]], fmt="D", color=RENK["M1"], markersize=4.4, markerfacecolor=RENK["M1"], markeredgecolor="white", markeredgewidth=0.6, elinewidth=1.0, capsize=2, zorder=4)
+    else:
+        bx.errorbar([20], [r.fark], yerr=[[r.fark - r.alt], [r.ust - r.fark]], fmt="o", color=RENK["M1"], markersize=4, markerfacecolor="white", markeredgewidth=1.1, elinewidth=1.0, capsize=2, zorder=4)
     alt_s = min(-2.5, np.floor(x.alt.min() - 0.8)) - 0.5
     ust_s = max(3.0, np.ceil(x.ust.max() + 1.6))
     bx.set_ylim(alt_s, ust_s)
-    bx.annotate(f"Δ(0.20) = {r.fark:.2f} ({r.alt:.2f} to {r.ust:.2f})".replace("-", "−"), xy=(20, r.ust), xytext=(22.0, ust_s - 0.55), fontsize=7.0, color=MUREKKEP, va="center",
+    bx.annotate(f"Δ(0.20) = {r.fark:.2f} ({r.alt:.2f} to {r.ust:.2f})".replace("-", "−"), xy=(20, r.ust), xytext=(22.0, ust_s - 0.55), fontsize=PUNTO["kucuk"], color=MUREKKEP, va="center",
                 arrowprops=dict(arrowstyle="-", color=IKINCIL, linewidth=0.6, shrinkA=0, shrinkB=2))
     bx.set_xlim(0, 51)
     bx.set_xticks([2, 10, 20, 30, 40, 50])
     bx.set_xlabel("Assessment capacity, % of eligible adults invited")
-    bx.set_ylabel("Difference in detection yield, M1 − M0\n(per 1,000 eligible adults)")
-    bx.legend(loc="lower left", ncol=1, fontsize=7.0, handlelength=2.0, borderaxespad=0.4, labelspacing=0.3, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
-    panel_etiketi_fig(fig, "b", 0.56, 0.995)
+    bx.set_ylabel(f"Difference in detection yield, M1 − M0\n(per {BIN} eligible adults)")
+    bx.legend(loc="lower left", ncol=1, fontsize=PUNTO["kucuk"], handlelength=2.0, borderaxespad=0.4, labelspacing=0.3, frameon=True, facecolor="white", edgecolor="none", framealpha=0.9)
+    if REV1:
+        bx.text(0.015, 0.985, "(b)", transform=bx.transAxes, fontsize=11, fontweight="bold", ha="left", va="top", color=MUREKKEP, zorder=6)
+    else:
+        panel_etiketi_fig(fig, "b", 0.56, 0.995)
     return kaydet(fig, "Figure2")
 
 
@@ -200,54 +219,61 @@ def figur3():
                 r = ag[(ag.degisken == g) & (ag.duzey == d) & (ag.strateji == st) & (ag.olcu == "yakalama")]
                 if len(r) and not np.isnan(r.tahmin.iloc[0]):
                     r = r.iloc[0]
-                    ax.plot([100 * r.alt, 100 * r.ust], [y + dy, y + dy], color=RENK[st], linewidth=1.0, solid_capstyle="butt")
-                    ax.plot(100 * r.tahmin, y + dy, "o", color=RENK[st], markersize=3.8, markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+                    ax.plot([100 * r.alt, 100 * r.ust], [y + dy, y + dy], color=RENK[st], linewidth=(1.65 if st == "M0" else 1.25) if REV1 else 1.0, solid_capstyle="butt")
+                    if REV1:
+                        ax.plot(100 * r.tahmin, y + dy, ISARET[st], color=RENK[st], markersize=4.2, markerfacecolor=RENK[st] if ISARET_DOLU[st] else "white", markeredgecolor=RENK[st], markeredgewidth=1.0, zorder=3)
+                    else:
+                        ax.plot(100 * r.tahmin, y + dy, "o", color=RENK[st], markersize=3.8, markeredgecolor="white", markeredgewidth=0.5, zorder=3)
             yt.append(y)
             yl.append(KAT[g][d])
             y -= 1.0
         y -= 0.35
     ax.set_yticks(yt)
-    ax.set_yticklabels(yl, fontsize=7.0)
+    ax.set_yticklabels(yl, fontsize=PUNTO["kucuk"])
     for yy, et in baslik_y:
-        ax.text(-0.02, yy - 0.15, et, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=7.2, fontweight="bold", color=MUREKKEP)
+        ax.text(-0.02, yy - 0.15, et, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=PUNTO["kucuk"] + 0.2, fontweight="bold", color=MUREKKEP)
     ax.set_ylim(y + 0.6, 0.6)
     ax.set_xlim(0, 100)
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("PHQ-8–positive adults selected at 20% capacity, %")
-    ax.plot([], [], "o-", color=RENK["M0"], markersize=3.8, linewidth=1.0, label=STK["M0"])
-    ax.plot([], [], "o-", color=RENK["M1"], markersize=3.8, linewidth=1.0, label=STK["M1"])
-    ax.legend(loc="lower right", fontsize=7.0, handlelength=1.6, borderaxespad=0.2)
-    panel_etiketi_fig(fig, "a", 0.005, 0.995)
+    ax.set_xlabel(f"{POZITIF} adults selected at 20% capacity, %")
+    if REV1:
+        for st in ("M0", "M1"):
+            ax.plot([], [], marker=ISARET[st], linestyle="-", color=RENK[st], markersize=4.2, linewidth=1.65 if st == "M0" else 1.25, markerfacecolor=RENK[st] if ISARET_DOLU[st] else "white", markeredgewidth=1.0, label=STK[st])
+    else:
+        ax.plot([], [], "o-", color=RENK["M0"], markersize=3.8, linewidth=1.0, label=STK["M0"])
+        ax.plot([], [], "o-", color=RENK["M1"], markersize=3.8, linewidth=1.0, label=STK["M1"])
+    ax.legend(loc="lower right", fontsize=PUNTO["kucuk"], handlelength=1.6, borderaxespad=0.2)
+    panel_etiketi_fig(fig, "a", 0.009 if REV1 else 0.005, 0.989 if REV1 else 0.995)
     m1 = es[es.strateji == "M1"]
     for k, d in enumerate(["1", "2", "3", "4", "5"]):
         for kural, dx, dolu in (("unconstrained", -0.13, True), ("equal", 0.13, False)):
             r = m1[(m1.duzey == d) & (m1.olcu == f"Sens_{kural}")].iloc[0]
-            bx.plot([k + dx, k + dx], [100 * r.alt, 100 * r.ust], color=RENK["M1"], linewidth=1.0, solid_capstyle="butt")
-            bx.plot(k + dx, 100 * r.tahmin, "o", color=RENK["M1"], markersize=4.2, markerfacecolor=RENK["M1"] if dolu else "white", markeredgewidth=1.0, zorder=3)
+            bx.plot([k + dx, k + dx], [100 * r.alt, 100 * r.ust], color=RENK["M1"], linewidth=1.25 if REV1 else 1.0, solid_capstyle="butt")
+            bx.plot(k + dx, 100 * r.tahmin, "o" if (dolu or not REV1) else "^", color=RENK["M1"], markersize=4.2 if (dolu or not REV1) else 4.6, markerfacecolor=RENK["M1"] if dolu else "white", markeredgewidth=1.0, zorder=3)
     bx.set_xticks(range(5))
-    bx.set_xticklabels([KAT["gelir5"][d].replace(" (lowest)", "\nlowest").replace(" (highest)", "\nhighest") for d in ["1", "2", "3", "4", "5"]], fontsize=7.0)
+    bx.set_xticklabels([KAT["gelir5"][d].replace(" (lowest)", "\nlowest").replace(" (highest)", "\nhighest") for d in ["1", "2", "3", "4", "5"]], fontsize=PUNTO["kucuk"])
     bx.set_xlabel("Household income group")
-    bx.set_ylabel("PHQ-8–positive adults selected, %")
+    bx.set_ylabel(f"{POZITIF} adults selected, %")
     bx.set_ylim(0, 100)
     bx.grid(axis="x", visible=False)
     bx.plot([], [], "o", color=RENK["M1"], markersize=4.2, label="Unconstrained selection")
-    bx.plot([], [], "o", color=RENK["M1"], markersize=4.2, markerfacecolor="white", markeredgewidth=1.0, label="Equal selection proportion")
-    bx.legend(loc="upper right", fontsize=7.0, handlelength=1.0, borderaxespad=0.2)
+    bx.plot([], [], "^" if REV1 else "o", color=RENK["M1"], markersize=4.6 if REV1 else 4.2, markerfacecolor="white", markeredgewidth=1.0, label="Equal selection proportion")
+    bx.legend(loc="upper right", fontsize=PUNTO["kucuk"], handlelength=1.0, borderaxespad=0.2)
     tt = m1[m1.duzey == "Total"].set_index("olcu")
     for j, (k, et, dolu) in enumerate((("D_kisitsiz", "Unconstrained", True), ("D_esit", "Equal selection proportion", False))):
         r = tt.loc[k]
-        cx.plot([r.alt, r.ust], [1 - j, 1 - j], color=RENK["M1"], linewidth=1.0, solid_capstyle="butt")
-        cx.plot(r.tahmin, 1 - j, "o", color=RENK["M1"], markersize=4.2, markerfacecolor=RENK["M1"] if dolu else "white", markeredgewidth=1.0, zorder=3)
+        cx.plot([r.alt, r.ust], [1 - j, 1 - j], color=RENK["M1"], linewidth=1.25 if REV1 else 1.0, solid_capstyle="butt")
+        cx.plot(r.tahmin, 1 - j, "o" if (dolu or not REV1) else "^", color=RENK["M1"], markersize=4.2 if (dolu or not REV1) else 4.6, markerfacecolor=RENK["M1"] if dolu else "white", markeredgewidth=1.0, zorder=3)
     cx.set_yticks([1, 0])
-    cx.set_yticklabels(["Unconstrained", "Equal selection\nproportion"], fontsize=7.0)
+    cx.set_yticklabels(["Unconstrained", "Equal selection\nproportion"], fontsize=PUNTO["kucuk"])
     cx.set_ylim(-0.6, 1.6)
     cx.grid(axis="y", visible=False)
-    cx.set_xlabel("M1 detection yield per 1,000 at 20% capacity", fontsize=7.0, labelpad=1.5)
-    cx.tick_params(axis="x", labelsize=7.0)
+    cx.set_xlabel(f"M1 detection yield per {BIN} eligible adults" if REV1 else f"M1 detection yield per {BIN} at 20% capacity", fontsize=PUNTO["kucuk"], labelpad=1.5)
+    cx.tick_params(axis="x", labelsize=PUNTO["kucuk"])
     f = tt.loc["fark_D"]
-    cx.text(1.0, 1.32, f"Difference, equal − unconstrained: {f.tahmin:.2f} ({f.alt:.2f} to {f.ust:.2f})".replace("-", "−"), transform=cx.get_yaxis_transform(), ha="right", va="bottom", fontsize=7.0, color=IKINCIL,
+    cx.text(1.0, 1.32, (f"Equal − unconstrained: {f.tahmin:.2f} ({f.alt:.2f} to {f.ust:.2f})" if REV1 else f"Difference, equal − unconstrained: {f.tahmin:.2f} ({f.alt:.2f} to {f.ust:.2f})").replace("-", "−"), transform=cx.get_yaxis_transform(), ha="right", va="bottom", fontsize=PUNTO["kucuk"], color=IKINCIL,
             bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"))
-    panel_etiketi_fig(fig, "b", 0.585, 0.995)
+    panel_etiketi_fig(fig, "b", 0.585, 0.989 if REV1 else 0.995)
     return kaydet(fig, "Figure3")
 
 
@@ -273,18 +299,24 @@ def figur_s_duyarlilik():
     sira = ["primary", "A_r2", "A_r3", "A_r4", "A_r5", "B", "C", "D", "E", "F"]
     d = d.set_index("kod").reindex([s for s in sira if s in set(d.kod)]).reset_index()
     fig, ax = plt.subplots(figsize=(TEK * 1.45, 7.6 * CM))
-    fig.subplots_adjust(left=0.47, right=0.97, bottom=0.15, top=0.97)
+    fig.subplots_adjust(left=0.52 if REV1 else 0.47, right=0.97, bottom=0.215 if REV1 else 0.15, top=0.97)
     ax.axvspan(-1, 1, color=BANT, linewidth=0, zorder=0)
-    ax.axvline(0, color=IKINCIL, linewidth=0.7)
+    ax.axvline(0, color=MUREKKEP if REV1 else IKINCIL, linewidth=0.8 if REV1 else 0.7)
+    if REV1:
+        for s_ in (-1, 1):
+            ax.axvline(s_, color=IKINCIL, linewidth=0.7, linestyle=(0, (3, 2)), zorder=1)
     for i, r in d.iterrows():
         yy = -i
         renk = RENK["M1"] if r.kod == "primary" else MUREKKEP
         ax.plot([r.alt, r.ust], [yy, yy], color=renk, linewidth=1.0, solid_capstyle="butt")
-        ax.plot(r.tahmin, yy, "o", color=renk, markersize=3.8, markerfacecolor="white" if r.kod != "primary" else renk, markeredgewidth=1.0, zorder=3)
+        if REV1:
+            ax.plot(r.tahmin, yy, "D", color=renk, markersize=4.2, markerfacecolor=renk, markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+        else:
+            ax.plot(r.tahmin, yy, "o", color=renk, markersize=3.8, markerfacecolor="white" if r.kod != "primary" else renk, markeredgewidth=1.0, zorder=3)
     ax.set_yticks(-np.arange(len(d)))
-    ax.set_yticklabels(d.analiz, fontsize=7.0)
+    ax.set_yticklabels(d.analiz, fontsize=PUNTO["kucuk"])
     ax.grid(axis="y", visible=False)
-    ax.set_xlabel("Δ(0.20), M1 − M0, per 1,000 eligible adults")
+    ax.set_xlabel(f"Δ(0.20), M1 − M0\n(per {BIN} eligible adults)" if REV1 else f"Δ(0.20), M1 − M0, per {BIN} eligible adults")
     return kaydet(fig, "FigureS4_duyarlilik", ek=True)
 
 
@@ -294,13 +326,13 @@ def figur_s_delta():
     fig.subplots_adjust(left=0.075, right=0.985, bottom=0.2, top=0.86, wspace=0.18)
     lo, hi = np.floor(d.deger.min()) - 0.5, np.ceil(d.deger.max()) + 0.5
     kutular = np.linspace(lo, hi, 60)
-    for ax, (k, et, harf) in zip(axs, (("bootstrap", "Household cluster bootstrap replicates (B = 2,000)", "a"), ("model_temelli", "Model-based draws (1,000 outer-fold posterior draws)", "b"))):
+    for ax, (k, et, harf) in zip(axs, (("bootstrap", f"Household cluster bootstrap replicates (B = {IKI_BIN})", "a"), ("model_temelli", f"Model-based draws ({BIN} outer-fold posterior draws)", "b"))):
         x = d[d.kaynak == k].deger
         ax.axvspan(-1, 1, color=BANT, linewidth=0, zorder=0)
         ax.hist(x, bins=kutular, color=ACIK["M1"], edgecolor=RENK["M1"], linewidth=0.4, zorder=2)
         ax.axvline(0, color=IKINCIL, linewidth=0.7, zorder=3)
         ax.set_title(et, fontsize=7.6, loc="left")
-        ax.set_xlabel("Δ(0.20), M1 − M0, per 1,000 eligible adults")
+        ax.set_xlabel(f"Δ(0.20), M1 − M0, per {BIN} eligible adults")
         ax.grid(axis="x", visible=False)
         panel_etiketi_fig(fig, harf, 0.004 if harf == "a" else 0.515, 0.995)
     axs[0].set_ylabel("Count")
@@ -343,10 +375,12 @@ def figur_s_oncel():
 FIGURLER = {"1": figur1, "2": figur2, "3": figur3, "S1": figur_s_oncel, "S2": figur_s_kalibrasyon, "S3": figur_s_delta, "S4": figur_s_duyarlilik}
 
 if __name__ == "__main__":
-    secim = sys.argv[1:] or list(FIGURLER)
+    secim = sys.argv[1:] or (["2", "3", "S4"] if REV1 else (["1", "S3"] if SAYI_YAZIMI else list(FIGURLER)))
     for k in secim:
         for yol in FIGURLER[k]():
             print(yol.relative_to(yol.parents[1]) if "Supplementary" not in str(yol) else yol.relative_to(yol.parents[2]))
     if not sys.argv[1:]:
-        pd.DataFrame(DENETIM).assign(yazi_tipi=YAZI_TIPI).to_csv(SONUC / "denetim" / "figur_font_denetimi.csv", index=False)
+        (SONUC / "denetim").mkdir(parents=True, exist_ok=True)
+        ad = "figur_font_denetimi_sayi.csv" if (SAYI_YAZIMI and not REV1) else "figur_font_denetimi.csv"
+        pd.DataFrame(DENETIM).assign(yazi_tipi=YAZI_TIPI).to_csv(SONUC / "denetim" / ad, index=False)
         print(pd.DataFrame(DENETIM).to_string(index=False))

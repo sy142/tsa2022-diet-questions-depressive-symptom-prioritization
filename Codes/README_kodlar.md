@@ -85,3 +85,72 @@ Temiz çalıştırmanın adım süreleri `Results/log/analiz_sureleri_gecmis.csv
 ## Veri güvenliği
 
 Mikro veri ve kişi düzeyindeki ara dosyalar (CV tahminleri `cv_tahminleri.parquet|.csv` dahil, CV posterior çekilişleri, model nesneleri) yalnız `R_Data ve Python Data/` altında; `Results/` ya da `Figures/` altına kopyalanmaz ve 5429 sayılı Kanun gereği hiçbir çevrim içi hizmete yüklenmez. `Results/` ve `Figures/` yalnız toplulaştırılmış çıktı içerir. `Results/model_cekilisleri/` altındaki dosyalar model parametrelerinin posterior çekilişleridir (sabit terim ve katsayılar); hiçbir satırı bir kişiye karşılık gelmez, parametre çekilişleri mikro veri içermez. Ağırlıksız n < 20 olan hücrelerde tahmin verilmez, 20–50 arası işaretlenir.
+
+## Sürüm 1.1.0: ek analizler (30.11.2026)
+
+Sürüm 1.0.0'ın çıktıları (`Results/`, `Figures/`, `sayilar.json` kökü) değişmez. Ek analizlerin çıktıları `Results/Rev1/` ve `Figures/Rev1/` altına, kişi düzeyi ara dosyalar `R_Data ve Python Data/rev1/` altına (yalnız yerel) yazılır. Yeni modeller ve tablolar: M1F (M0 + meyve sorusu), M1V (M0 + sebze ya da salata sorusu), MAS (M0 + fiziksel aktivite ve sosyal destek soruları, diyet soruları olmadan); Table R1-T1–T4 (makalede Table S12–S15).
+
+1. `Rscript Codes/analiz_rev1.R` (tek giriş noktası; proje kökünden)
+   - **Kapı:** sürüm 1.0.0'ın `analiz.R`'si `R_Data ve Python Data/rev1/taban/` kökünde ham CSV'den baştan çalıştırılır (`Codes` ve `onbellek` dizin bağlantısıyla). Sürüm 1.0.0'ın posterior çekilişleri `LIFE1_MODEL_ANAHTARI = dce0d320` ile kullanılır; önbellekte eksik uyum varsa `LIFE1_SADECE_ONBELLEK = 1` betiği durdurur. Üretilen `sayilar.json` kökü, sürüm 1.0.0'ın `sayilar.json`'ıyla (`rev1` bloğu dışarıda bırakılarak) anahtar anahtar karşılaştırılır: `Results/Rev1/kapi/`.
+   - **Kapı her koşuda çalışır,** hangi aşama seçilirse seçilsin; ek analiz modülleri `analiz.R`'nin bellekteki nesnelerine dayanır.
+   - **Önbellek koşulu:** giriş noktası `R_Data ve Python Data/onbellek/` içindeki sürüm 1.0.0 posterior çekilişleri olmadan çalışmaz; ilk tam veri modelinde durur.
+   - Modüller:
+     - `rev1_ortak.R`: yollar, günlük, sayı biçimleyicisi (dört basamaklı sayıda binlik ayırıcı yok, beş ve daha çok basamakta var; eksi işareti U+2212);
+     - `rev1_kapi.R`: kapı ve karşılaştırma;
+     - `rev1_modeller.R`: CV işleri, koşullu bootstrap, ağırlıklı AUC;
+     - `rev1_rc_rd.R`: M1F ve M1V karşıtlıkları, sınır geçişi (bağlı puanlarda sıra yüzdeliği bağ grubunun sonuna kadarki birikimli paydır; 20'den az gözlemli hücreler sıklık sırasında komşusuyla birleştirilir), MAS, PHQ-6 ≥ 8;
+     - `rev1_re.R`: eşdeğer hane geliri;
+     - `rev1_cikti.R`: tablolar ve `sayilar.json` → `rev1` bloğu.
+   - Aşamalar `LIFE1_REV1_ASAMA` ile seçilir; varsayılan `kapi,rc,mas,rd,re,cikti`.
+   - Yeni CV uyumları sürüm 1.0.0'ın ayarlarıyla yapılır (1000 + 6000 × 4 zincir, aynı önceller, 1. kat ataması). Eşzamanlı uyum sayısı `LIFE1_REV1_ISCI` ile ayarlanır (varsayılan 3).
+   - Tohumlar: M1F, M1V ve MAS için `20261200 + 1000 × tekrar + 10 × kat + (12, 13, 14) × 100000`; eşdeğer gelir senaryolarında sürüm 1.0.0'ın M0 ve M1 tohumları.
+2. Figürler (`Figures/Rev1/`):
+   - `LIFE1_REV1_FIGUR=1 python Codes/figurler.py`: Figure 2, 3 ve S4'ün okunurluk sürümü. Veri ve renk eşlemesi aynı; en küçük yazı 8 pt; işaretler M0 ○, M1 ●, M2 ■, fark tahmini ◆, PHQ-2 ≥ 3 ◇, eşit seçim oranı △; yazılar figür kenarından sağda en az 2 mm, öteki kenarlarda en az 1 mm içeride.
+   - `LIFE1_SAYI_YAZIMI=1 python Codes/figurler.py`: Figure 1 ve S3'ün yalnız sayı yazımı güncellenmiş sürümü (1000, 2000; PHQ-8-positive); görünüm sürüm 1.0.0'la aynı.
+   - Değişkenlerin ikisi de yoksa betik sürüm 1.0.0'ın figürlerini üretir.
+   - Gri tonlama ve renk körlüğü benzetimleri: `python Codes/figur_denetim_rev1.py`.
+
+`analiz.R`'deki değişikliklerin hepsi sürüm 1.0.0'ın davranışını korur:
+- veri kurma adımları `Codes/veri_kur.R`'ye taşındı;
+- tam veri uyum döngüsü `tam_uydur()` oldu;
+- `LIFE1_*` ortam değişkenleri eklendi;
+- tablo başlığı etiketi `Table R1-Tn.` biçimini de kalın yazar;
+- `gelir_bantlari_kur()` sürüm 1.0.0'ın satır içi süzgecini aynen kullanır.
+
+Süreler (Windows, AMD Ryzen 9 8945HS, 8 fiziksel / 16 mantıksal çekirdek, 15 GB): kapı ~2 dk (bootstrap önbelleği varken); tek CV uyumu 3 eşzamanlı uyumda etkin ~35 sn; M1F ve M1V 20 uyum ~12 dk, eşdeğer gelir 40 uyum ~26 dk, MAS 10 uyum ~6 dk.
+
+Python figür ortamı: `Results/Rev1/python_ortam.txt`.
+
+## Sürüm 1.2.0: yeniden uydurmalı hane bootstrap'ı ve 2025 temporal validation (01.12.2026)
+
+Sürüm 1.0.0 ve 1.1.0'ın çıktıları değişmez. İki analiz de `Codes/analiz_rev1.R` içinden, kapıdan sonra, bir bayrakla çalışır. Bayrak verilip `LIFE1_REV1_ASAMA` verilmezse yalnız kapı ve seçilen analiz koşar. Uzun koşular `Rscript -e "source('Codes/analiz_rev1.R', encoding = 'UTF-8')"` ile başlatılır; Rscript betiği satır satır okuduğundan, koşu sürerken betikte yapılan değişiklik koşuyu bozabilir.
+
+1. **Yeniden uydurmalı hane bootstrap'ı** (`LIFE1_RA=1`; `Codes/rev1_ra.R`).
+   - Her tekrarda:
+     - haneler yerine koymalı çekilir; bir hanenin kopyaları ayrı kimlik alır, ortak küme anahtarı taşır;
+     - 10 hane bloklu kat yeniden kurulur (bir hanenin bütün kopyaları aynı katta);
+     - M0 ve M1 her katta gönderilmiş öncellerle yeniden uydurulur (1000 + 1500 × 4 zincir, adapt_delta 0,9; eğitim ağırlıksız);
+     - gönderilmiş kat içi seçim kuralıyla D (kapasite ızgarası) ve ağırlıklı AUC hesaplanır.
+   - Yakınsama: R-hat ≤ 1,01 ve sapma 0. Tutmayan ya da hata veren uyum yeni tohumla bir kez yeniden uydurulur; ikinci başarısızlıkta tekrar "basarisiz" sayılır ve yerine yenisi konmaz.
+   - Adımlar (`LIFE1_RA_ADIM`):
+     - `kontrol`: özgün veri ve 1. kat ataması; |Δ(0,20) − 0,61| > 0,3 ise durur;
+     - `pilot`: tekrar 1–3, yalnız süre;
+     - `kos`: `LIFE1_RA_B` tekrar.
+   - B, pilot süresinden `python Codes/ra_B_kur.py` ile `R_Data ve Python Data/rev1/ra/B_kilidi.json`'a yazılır.
+   - Tohum 20261201 tabanlı L'Ecuyer-CMRG akışları, her tekrara bir akış; sonuç işçi sayısından bağımsız. Eşzamanlı tekrar sayısı `LIFE1_RA_ISCI` (varsayılan 3).
+   - Tekrar dosyaları (`rev1/ra/tekrar_NNNN.rds`) kaldığı yerden devam etmeyi sağlar ve bir kod anahtarına bağlıdır; kod değişirse koşu durur.
+   - Model nesneleri saklanmaz.
+2. **TSA 2025 temporal validation** (`LIFE1_RB=1`; `Codes/rev1_rb.R`; 2025 CSV'sinin yolu `LIFE1_TSA2025_CSV`).
+   - Adımlar (`LIFE1_RB_ADIM`):
+     - `esle`: eşleme tablosu, uygun grup, yaygınlık ve dağılımlar; kilit dosyası `rev1/rb/esleme_kilidi.json`;
+     - `madde`: PHQ maddelerinin 2022–2025 karşılaştırması;
+     - `perf`: performans.
+   - `perf` üç koşul tutmadan başlamaz: kilit dosyası var, eşleme ve 2025 çerçevesinin SHA-256'sı tutuyor, eşleme SHA-256'sı Rapor'da yazılı. Dondurulmuş dört modelin SHA-256'sı da yüklemeden önce `Results/Rev1/rb_donuk_modeller.csv` ile karşılaştırılır.
+   - Seçim: tam 2025 örnekleminde ağırlıklı nicelik (kat yok).
+   - 2025 hane bootstrap'ı: B = 2000, tohum 20261202, modeller sabit; işçi sayısı `LIFE1_RB_ISCI` (varsayılan 2).
+   - 2025'ten türetilen her şey `R_Data ve Python Data/rev1/rb/` altında kalır; pakette yalnız Table R1-T5 ve eşleme tablosu var.
+3. **Çıktılar** (`LIFE1_REV1_ASAMA=cikti`):
+   - Table R1-T5 (2025) ve R1-T6 (yeniden uydurmalı bootstrap);
+   - `Results/Rev1/ra_tekrarlar.csv`;
+   - `sayilar.json` → `rev1/ra` ve `rev1/rb`.
+   - RA tekrarları eksikse T6 ve RA bloğu üretilmez.

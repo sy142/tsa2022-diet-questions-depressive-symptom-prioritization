@@ -61,6 +61,24 @@ Tables and figures of the manuscript:
 
 Following TurkStat's guidance on the reliability of estimates, no estimate is reported for cells with fewer than 20 unweighted observations, and cells with 20–50 are flagged. Analyses added after the main results were seen are listed in `docs/CHANGELOG.md` and described in the table notes.
 
+## Version 1.1.0: additional analyses
+
+Version 1.1.0 adds analyses requested during peer review; all outputs of version 1.0.0 are unchanged. Entry point: `Rscript Codes/analiz_rev1.R` (it requires the cached posterior draws of version 1.0.0 in `R_Data ve Python Data/onbellek/`; see `Codes/README_kodlar.md`). Outputs are in `Results/Rev1/` and `Figures/Rev1/`, and their numbers in `Results/sayilar.json` under `rev1`.
+
+- `Results/Rev1/TableR1-T1_beslenme_yasam_tarzi.*` (Table S12 of the article): contributions of the fruit and the vegetable or salad questions (models M1F and M1V) and of the physical activity and social support questions without diet (model MAS).
+- `Results/Rev1/TableR1-T2_sinir_gecisi.*` (Table S13): adults whose invitation status changes when the diet questions are added at 20% capacity.
+- `Results/Rev1/TableR1-T3_phq6.*` (Table S14): detection yield for PHQ-8 ≥ 10 and for the exploratory PHQ-6 ≥ 8 outcome.
+- `Results/Rev1/TableR1-T4_esdeger_gelir.*` (Table S15): household member records and the primary comparison with equivalized household income.
+- `Figures/Rev1/`: Figures 2, 3 and S4 redrawn for readability; Figures 1 and S3 with the number style only.
+- `Results/Rev1/kapi/`: field-by-field comparison of a rerun of the version 1.0.0 analysis with its published numbers.
+
+## Version 1.2.0: household bootstrap with refitting and temporal validation
+
+Version 1.2.0 adds two analyses requested during peer review; all outputs of versions 1.0.0 and 1.1.0 are unchanged. Both run through `Codes/analiz_rev1.R` with a flag, after the verification rerun; their numbers are in `Results/sayilar.json` under `rev1/ra` and `rev1/rb`.
+
+- `Results/Rev1/TableR1-T6_refit_bootstrap.*`: household bootstrap of the primary contrast in which the folds are rebuilt and M0 and M1 are refitted in every replicate (`LIFE1_RA=1`, steps `LIFE1_RA_ADIM=kontrol`, `pilot` and `kos` with `LIFE1_RA_B`; code `Codes/rev1_ra.R`), next to the conditional bootstrap of version 1.0.0. `Results/Rev1/ra_tekrarlar.csv` has one row per replicate. The number of replicates was fixed by a timing rule before any replicate difference was viewed (`Codes/ra_B_kur.py`).
+- `Results/Rev1/TableR1-T5_temporal_2025.*`: temporal validation of M0, M1, M1F and M1V, fitted to the 2022 sample, in the 2025 wave of the Türkiye Health Survey, without refitting or recalibration (`LIFE1_RB=1`, steps `LIFE1_RB_ADIM=esle`, `madde` and `perf`; code `Codes/rev1_rb.R`; the path of the 2025 microdata file is given by `LIFE1_TSA2025_CSV`). `Results/Rev1/rb_esleme_tablosu.csv` is the variable mapping (in Turkish), written and locked before any performance measure was computed. The 2025 microdata are not part of this repository and must be obtained from TurkStat.
+
 ## How to run
 
 All commands are run from the repository root. The data analysis needs the microdata (see Data); the figures can be redrawn from the files in this repository.

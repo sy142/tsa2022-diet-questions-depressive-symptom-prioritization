@@ -1,5 +1,37 @@
 # Changelog
 
+## v1.2.0 — 2026-12-01
+
+Temporal validation in the 2025 wave and household bootstrap with refitting. Both analyses were requested during peer review and added after the primary analysis was complete; all outputs of versions 1.0.0 and 1.1.0 are unchanged. The new outputs are in `Results/Rev1/`, and their numbers are in `Results/sayilar.json` under `rev1/ra` and `rev1/rb`.
+
+- Household bootstrap with refitting (Table R1-T6; `Codes/rev1_ra.R`). In every replicate:
+  - households were resampled with replacement, and all copies of a household were placed in the same fold;
+  - ten household-blocked folds were rebuilt;
+  - M0 and M1 were refitted in every fold with the submitted priors and selection rule (1000 warm-up and 1500 sampling iterations, 4 chains).
+  - The number of replicates was fixed by a timing rule before any replicate difference was viewed (`Codes/ra_B_kur.py`).
+  - Replicates that did not converge after one refit were counted and not replaced.
+  - One row per replicate in `Results/Rev1/ra_tekrarlar.csv`.
+- Temporal validation in the 2025 wave of the Türkiye Health Survey (Table R1-T5; `Codes/rev1_rb.R`):
+  - M0, M1, M1F and M1V, fitted once to the 2022 analysis sample, were applied to the 2025 eligible adults without refitting or recalibration.
+  - The variable mapping (`Results/Rev1/rb_esleme_tablosu.csv`, in Turkish) was locked before any performance measure was computed, together with the eligible sample, the weighted prevalence and the predictor distributions.
+  - Invitations follow the weighted quantile in the full 2025 sample (no folds).
+  - 95% CIs come from a household bootstrap of the 2025 sample (2000 replicates) with the models held fixed.
+  - The 2025 microdata are not included.
+- Both waves are cross-sectional; the temporal validation asks whether the ranking holds in another year, not whether it predicts the later onset of depression.
+
+## v1.1.0 — 2026-11-30
+
+Additional analyses for peer review, added after the primary analysis was complete. All outputs of v1.0.0 are unchanged; the new outputs are in `Results/Rev1/` and `Figures/Rev1/`, and their numbers are in `Results/sayilar.json` under `rev1`.
+
+- New models, fitted with the priors, iterations, convergence criteria and first fold assignment of the primary analysis and evaluated on the same paired household bootstrap replicates (2000): M1F (M0 plus the fruit question), M1V (M0 plus the vegetable or salad question) and MAS (M0 plus the physical activity and social support questions, without the diet questions). Contrasts at 10%, 20% and 30% capacity and differences in weighted AUC (Table R1-T1; Table S12 of the article).
+- Adults whose invitation status changes when the two diet questions are added to M0 at 20% capacity, with maximal-overlap pairing of fractional inclusions and the M0 rank position (Table R1-T2; Table S13).
+- Detection yield for an outcome that excludes the two PHQ-2 items (PHQ-6 ≥ 8, an exploratory threshold), with the models and rankings unchanged (Table R1-T3; Table S14).
+- Household income equivalized with the modified OECD scale, with members of unknown age weighted 0.5 or 0.3; M0 and M1 refitted with the primary folds, priors and seeds (Table R1-T4; Table S15).
+- Figures 2, 3 and S4 redrawn for readability (larger text, model markers, higher contrast of intervals and reference lines; data and colors unchanged). Figures 1 and S3 redrawn with the number style only (1000 instead of 1,000).
+- A verification step reruns the v1.0.0 analysis from the raw microdata with the cached posterior draws and compares every field of `Results/sayilar.json` with v1.0.0 (`Results/Rev1/kapi/`): 2347 fields, 1667 bit-identical and 680 differing in the last bits (largest difference 1.1 × 10⁻¹²).
+- Cells based on fewer than 20 unweighted observations are merged with an adjacent category or not shown.
+- Intervals are conditional on the fitted models and fold assignments; no adjustment was made for multiple comparisons.
+
 ## v1.0.0 — 2026-11-01
 
 First public release of the analysis code and aggregated outputs.
