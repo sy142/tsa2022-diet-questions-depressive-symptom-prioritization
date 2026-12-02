@@ -2348,4 +2348,4 @@ anahtar,eski,yeni,yalniz_eskide,yalniz_yenide,ayni,mutlak_fark,zaman_alani
 /tavan/kat_duzeyi/tekrarlar_izgara_en_buyuk_fark/r5,0.307422314201155,0.307422314201133,FALSE,FALSE,FALSE,2.20379270388094e-14,FALSE
 /tavan/kat_duzeyi/karar_esigi,0.2,0.2,FALSE,FALSE,TRUE,0,FALSE
 /tavan/kat_duzeyi/figur2a_ikinci_cizgi,TRUE,TRUE,FALSE,FALSE,TRUE,,FALSE
-/sure_dakika,0.3,1.76,FALSE,FALSE,FALSE,1.46,TRUE
+/sure_dakika,0.3,1.58,FALSE,FALSE,FALSE,1.28,TRUE
