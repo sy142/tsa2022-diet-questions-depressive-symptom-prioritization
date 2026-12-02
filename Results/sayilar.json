@@ -3674,7 +3674,7 @@
   },
   "sure_dakika": 0.3,
   "rev1": {
-    "olusturma": "2026-12-01 12:06:16 +03",
+    "olusturma": "2026-12-02 05:14:32 +03",
     "kapsam": "Revizyon 1. Yapılanlar: kapı, RC + MAS, sınır geçişi, RD (PHQ-6), RE (eşdeğer gelir), figür okunurluğu; K53 ile yeniden açılan RA (yalın, yeniden uydurmalı hane bootstrapı; M0 ve M1) ve RB (TSA 2025 temporal validation).",
     "kapi": {
       "taban": "Teslim v1.0.0 sayilar.json (rev1 bloğu dışarıda)",
@@ -8095,6 +8095,336 @@
             }
           ]
         }
+      }
+    },
+    "ae": {
+      "katlar": [
+        {
+          "kat": 1,
+          "n": 1273,
+          "hane": 773,
+          "pozitif": 73,
+          "agirlik": 3564167.2479752,
+          "pozitif_agirlik": 209958.776956,
+          "agirlik_payi": 9.93863727544461,
+          "yayginlik": 5.89082280230473
+        },
+        {
+          "kat": 2,
+          "n": 1290,
+          "hane": 773,
+          "pozitif": 62,
+          "agirlik": 3557796.573574,
+          "pozitif_agirlik": 188198.958306,
+          "agirlik_payi": 9.92087272690681,
+          "yayginlik": 5.28976163797201
+        },
+        {
+          "kat": 3,
+          "n": 1276,
+          "hane": 773,
+          "pozitif": 53,
+          "agirlik": 3608148.835389,
+          "pozitif_agirlik": 144341.127393,
+          "agirlik_payi": 10.061279400152,
+          "yayginlik": 4.00042054743671
+        },
+        {
+          "kat": 4,
+          "n": 1258,
+          "hane": 773,
+          "pozitif": 63,
+          "agirlik": 3511870.554244,
+          "pozitif_agirlik": 179992.50804,
+          "agirlik_payi": 9.79280857731191,
+          "yayginlik": 5.12526032095585
+        },
+        {
+          "kat": 5,
+          "n": 1275,
+          "hane": 773,
+          "pozitif": 60,
+          "agirlik": 3470564.617854,
+          "pozitif_agirlik": 175922.752645,
+          "agirlik_payi": 9.67762747313224,
+          "yayginlik": 5.06899516407162
+        },
+        {
+          "kat": 6,
+          "n": 1271,
+          "hane": 772,
+          "pozitif": 49,
+          "agirlik": 3527912.657486,
+          "pozitif_agirlik": 147913.170898,
+          "agirlik_payi": 9.83754178823181,
+          "yayginlik": 4.19265399284015
+        },
+        {
+          "kat": 7,
+          "n": 1281,
+          "hane": 772,
+          "pozitif": 35,
+          "agirlik": 3663768.258024,
+          "pozitif_agirlik": 86753.309388,
+          "agirlik_payi": 10.2163734876567,
+          "yayginlik": 2.36787109004512
+        },
+        {
+          "kat": 8,
+          "n": 1321,
+          "hane": 772,
+          "pozitif": 59,
+          "agirlik": 3738263.65665,
+          "pozitif_agirlik": 161362.390285,
+          "agirlik_payi": 10.4241030059766,
+          "yayginlik": 4.31650640794028
+        },
+        {
+          "kat": 9,
+          "n": 1285,
+          "hane": 772,
+          "pozitif": 67,
+          "agirlik": 3603144.747825,
+          "pozitif_agirlik": 185983.70946,
+          "agirlik_payi": 10.0473255624858,
+          "yayginlik": 5.16170519023048
+        },
+        {
+          "kat": 10,
+          "n": 1312,
+          "hane": 772,
+          "pozitif": 60,
+          "agirlik": 3616092.675662,
+          "pozitif_agirlik": 158420.848444,
+          "agirlik_payi": 10.0834307027016,
+          "yayginlik": 4.38099525242388
+        },
+        {
+          "kat": null,
+          "n": 12842,
+          "hane": 7725,
+          "pozitif": 581,
+          "agirlik": 35861729.8246832,
+          "pozitif_agirlik": 1638847.551815,
+          "agirlik_payi": 100,
+          "yayginlik": 4.5699065823841
+        }
+      ],
+      "depresyon": {
+        "n_dep": 784,
+        "yuzde_dep": 5.95399845285032,
+        "n_dep_poz": 196
+      },
+      "icfold": {
+        "fark": [
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.1,
+            "tahmin": 0.428497376738392,
+            "alt": -1.24266338020139,
+            "ust": 2.01226053699423,
+            "b_medyan": 0.461601697817665,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.2,
+            "tahmin": 0.591351110865347,
+            "alt": -0.903049080884368,
+            "ust": 2.20484064045385,
+            "b_medyan": 0.618813180648859,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.3,
+            "tahmin": 1.53248986537155,
+            "alt": -0.222691409890691,
+            "ust": 2.23540640139016,
+            "b_medyan": 1.01153585269432,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M2 − M1",
+            "c": 0.1,
+            "tahmin": 2.11304968881325,
+            "alt": 0.674816534013568,
+            "ust": 3.74675796967527,
+            "b_medyan": 2.14334675339883,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M2 − M1",
+            "c": 0.2,
+            "tahmin": 1.5205800167628,
+            "alt": -0.372599819229461,
+            "ust": 2.81446649288482,
+            "b_medyan": 1.20531956063696,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M2 − M1",
+            "c": 0.3,
+            "tahmin": 0.24060442790077,
+            "alt": -0.629264053989153,
+            "ust": 1.91355908542002,
+            "b_medyan": 0.621573854983909,
+            "B": 2000
+          }
+        ],
+        "auc_fark": [
+          {
+            "karsilastirma": "M1 − M0",
+            "tahmin": 0.0201251754435886,
+            "alt": 0.011261814900273,
+            "ust": 0.0292981705894441,
+            "b_medyan": 0.020010575720689
+          },
+          {
+            "karsilastirma": "M2 − M1",
+            "tahmin": 0.0134879376311803,
+            "alt": 0.0057639339865511,
+            "ust": 0.0216431223077879,
+            "b_medyan": 0.0134199770630207
+          }
+        ],
+        "kat_bilgi": [
+          {
+            "kat": 1,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174997768440464,
+            "gun_prior_sd_bisiklet": 0.639604169691326,
+            "gun_prior_sd_spor": 0.534804261282451
+          },
+          {
+            "kat": 2,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174912816186458,
+            "gun_prior_sd_bisiklet": 0.646896126906373,
+            "gun_prior_sd_spor": 0.526233577617613
+          },
+          {
+            "kat": 3,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.17501235440677,
+            "gun_prior_sd_bisiklet": 0.644368421055729,
+            "gun_prior_sd_spor": 0.517434945755145
+          },
+          {
+            "kat": 4,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174585585252216,
+            "gun_prior_sd_bisiklet": 0.638461116754032,
+            "gun_prior_sd_spor": 0.523878273670143
+          },
+          {
+            "kat": 5,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174772663504862,
+            "gun_prior_sd_bisiklet": 0.634422370354582,
+            "gun_prior_sd_spor": 0.525629588636916
+          },
+          {
+            "kat": 6,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174372239186007,
+            "gun_prior_sd_bisiklet": 0.650749581692692,
+            "gun_prior_sd_spor": 0.532202049402853
+          },
+          {
+            "kat": 7,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174654606586596,
+            "gun_prior_sd_bisiklet": 0.649209016727008,
+            "gun_prior_sd_spor": 0.519619856133458
+          },
+          {
+            "kat": 8,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.17522619910736,
+            "gun_prior_sd_bisiklet": 0.648783710147519,
+            "gun_prior_sd_spor": 0.517651425929212
+          },
+          {
+            "kat": 9,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174799893603355,
+            "gun_prior_sd_bisiklet": 0.670397148926401,
+            "gun_prior_sd_spor": 0.538746191407001
+          },
+          {
+            "kat": 10,
+            "kesim": "10, 13, 17, 19",
+            "gelir_grubu_degisen": 0,
+            "gun_prior_sd_yurume": 0.174312871111275,
+            "gun_prior_sd_bisiklet": 0.655778077439542,
+            "gun_prior_sd_spor": 0.532214759179999
+          }
+        ],
+        "onislem": {
+          "gelir_ayni": true,
+          "gelir_degisen_max": 0,
+          "gun_oran_min": 0.979590215455853,
+          "gun_oran_max": 1.03513765945983,
+          "gun_sapma_max_yuzde": 3.51376594598345
+        }
+      },
+      "depresyonsuz": {
+        "ozet": {
+          "n": 12058,
+          "hane": 7383,
+          "pozitif": 385,
+          "yayginlik": 3.25661091765631,
+          "D_M0_20": 18.9257513226236,
+          "D_M1_20": 19.4366820982066
+        },
+        "fark": [
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.1,
+            "tahmin": -0.0109173287041706,
+            "alt": -1.28188280759509,
+            "ust": 1.3185113151084,
+            "b_medyan": 0.0374633969977323,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.2,
+            "tahmin": 0.510930775582963,
+            "alt": -0.605181328931767,
+            "ust": 1.62997097529859,
+            "b_medyan": 0.517764967205414,
+            "B": 2000
+          },
+          {
+            "karsilastirma": "M1 − M0",
+            "c": 0.3,
+            "tahmin": 0.655396048423402,
+            "alt": -0.407224331389121,
+            "ust": 1.46223279187496,
+            "b_medyan": 0.476228456167059,
+            "B": 2000
+          }
+        ],
+        "auc_fark": [
+          {
+            "karsilastirma": "M1 − M0",
+            "tahmin": 0.0141847719844738,
+            "alt": 0.00408327923371531,
+            "ust": 0.0252449287087583,
+            "b_medyan": 0.014213840963012
+          }
+        ]
       }
     }
   }
