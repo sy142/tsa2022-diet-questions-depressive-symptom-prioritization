@@ -1,0 +1,15 @@
+Fold,Adults,Households,PHQ-8-positive adults,"Share of the weighted eligible population, %","Weighted prevalence of PHQ-8 ≥ 10, %"
+1,1273,773,73,9.9,5.89
+2,1290,773,62,9.9,5.29
+3,1276,773,53,10.1,4.00
+4,1258,773,63,9.8,5.13
+5,1275,773,60,9.7,5.07
+6,1271,772,49,9.8,4.19
+7,1281,772,35,10.2,2.37
+8,1321,772,59,10.4,4.32
+9,1285,772,67,10.0,5.16
+10,1312,772,60,10.1,4.38
+All folds,"12,842",7725,581,100.0,4.57
+
+"Note: Folds of the first (primary) fold assignment, formed at the household level so that each evaluation fold contains only households absent from its training set. Counts are unweighted; shares and prevalence use the individual survey weight."
+

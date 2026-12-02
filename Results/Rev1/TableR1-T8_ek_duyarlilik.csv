@@ -1,0 +1,12 @@
+Analysis and contrast,Difference in detection yield per 1000 eligible adults (95% CI) 10% capacity,Difference in detection yield per 1000 eligible adults (95% CI) 20% capacity,Difference in detection yield per 1000 eligible adults (95% CI) 30% capacity,Difference in weighted AUC (95% CI)
+Primary analysis,"","","",""
+M1 − M0 (primary contrast),"0.45 (−1.22, 2.04)","0.61 (−0.89, 2.23)","1.53 (−0.21, 2.21)","0.020 (0.011, 0.029)"
+M2 − M1,"2.16 (0.67, 3.73)","1.50 (−0.44, 2.80)","0.24 (−0.63, 1.94)","0.014 (0.006, 0.022)"
+Income groups and day-count prior scales computed within training folds,"","","",""
+M1 − M0,"0.43 (−1.24, 2.01)","0.59 (−0.90, 2.20)","1.53 (−0.22, 2.24)","0.020 (0.011, 0.029)"
+M2 − M1,"2.11 (0.67, 3.75)","1.52 (−0.37, 2.81)","0.24 (−0.63, 1.91)","0.013 (0.006, 0.022)"
+"Adults without self-reported depression in the previous 12 months (n = 12,058)","","","",""
+M1 − M0,"−0.01 (−1.28, 1.32)","0.51 (−0.61, 1.63)","0.66 (−0.41, 1.46)","0.014 (0.004, 0.025)"
+
+"Note: First (primary) fold assignment. Within training folds: the income-group boundaries (weighted band shares closest to 20%, 40%, 60% and 80%) and the day-count prior scales (the form selected in the primary analysis, with the training-fold SD) were computed in each training fold and applied to its evaluation fold; M0, M1 and M2 were refitted in every fold with the primary seeds. The recomputed boundaries equaled the whole-frame boundaries in all ten training folds, and the recomputed prior scales differed from the whole-frame values by at most 3.5%. Without self-reported depression: M0 and M1 refitted in the primary folds restricted to these adults (PHQ-8-positive, n = 385; weighted prevalence 3.26%). Detection yield, selected PHQ-8-positive adults per 1000 eligible adults; at 10%, 20% and 30% capacity, 100, 200 and 300 of 1000 eligible adults are invited. 95% CI, paired household bootstrap (2000 replicates), conditional on fitted models and folds. AUC, area under the receiver operating characteristic curve."
+
