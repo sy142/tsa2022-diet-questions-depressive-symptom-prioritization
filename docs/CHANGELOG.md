@@ -1,17 +1,28 @@
 # Changelog
 
+## v1.3.0 — 2026-12-02
+
+Fold composition and two sensitivity analyses requested during peer review, added after the primary analysis was complete; all outputs of versions 1.0.0, 1.1.0 and 1.2.0 are unchanged. The new outputs are in `Results/Rev1/`, and their numbers are in `Results/sayilar.json` under `rev1/ae` (`Codes/rev1_ae.R`).
+
+- Composition of the ten household-blocked folds of the primary assignment: adults, households, PHQ-8-positive adults, weighted population share and weighted prevalence (Table R1-T7; Table S18 of the article).
+- Fold-specific preprocessing (Table R1-T8; Table S19):
+  - the income-group boundaries (weighted band shares closest to 20%, 40%, 60% and 80%) and the day-count prior scales (the form selected in the primary analysis, with the training-fold SD) were computed in each training fold of the primary assignment and applied to its evaluation fold;
+  - M0, M1 and M2 were refitted in every fold with the primary seeds, priors and iterations;
+  - the primary selection rule and the paired household bootstrap replicates (2000) were used.
+- Adults without self-reported depression in the previous 12 months (Table R1-T8; Table S19): M0 and M1 refitted in the primary folds restricted to the 12,058 eligible adults who did not report depression, with the same selection rule and bootstrap replicates.
+
 ## v1.2.0 — 2026-12-01
 
 Temporal validation in the 2025 wave and household bootstrap with refitting. Both analyses were requested during peer review and added after the primary analysis was complete; all outputs of versions 1.0.0 and 1.1.0 are unchanged. The new outputs are in `Results/Rev1/`, and their numbers are in `Results/sayilar.json` under `rev1/ra` and `rev1/rb`.
 
-- Household bootstrap with refitting (Table R1-T6; `Codes/rev1_ra.R`). In every replicate:
+- Household bootstrap with refitting (Table R1-T6; Table S16 of the article; `Codes/rev1_ra.R`). In every replicate:
   - households were resampled with replacement, and all copies of a household were placed in the same fold;
   - ten household-blocked folds were rebuilt;
   - M0 and M1 were refitted in every fold with the submitted priors and selection rule (1000 warm-up and 1500 sampling iterations, 4 chains).
   - The number of replicates was fixed by a timing rule before any replicate difference was viewed (`Codes/ra_B_kur.py`).
   - Replicates that did not converge after one refit were counted and not replaced.
   - One row per replicate in `Results/Rev1/ra_tekrarlar.csv`.
-- Temporal validation in the 2025 wave of the Türkiye Health Survey (Table R1-T5; `Codes/rev1_rb.R`):
+- Temporal validation in the 2025 wave of the Türkiye Health Survey (Table R1-T5; Table S17; `Codes/rev1_rb.R`):
   - M0, M1, M1F and M1V, fitted once to the 2022 analysis sample, were applied to the 2025 eligible adults without refitting or recalibration.
   - The variable mapping (`Results/Rev1/rb_esleme_tablosu.csv`, in Turkish) was locked before any performance measure was computed, together with the eligible sample, the weighted prevalence and the predictor distributions.
   - Invitations follow the weighted quantile in the full 2025 sample (no folds).
