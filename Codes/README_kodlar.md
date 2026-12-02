@@ -154,3 +154,14 @@ Sürüm 1.0.0 ve 1.1.0'ın çıktıları değişmez. İki analiz de `Codes/anali
    - `Results/Rev1/ra_tekrarlar.csv`;
    - `sayilar.json` → `rev1/ra` ve `rev1/rb`.
    - RA tekrarları eksikse T6 ve RA bloğu üretilmez.
+
+## Sürüm 1.3.0: kat bileşimi ve iki ek duyarlılık analizi (02.12.2026)
+
+Sürüm 1.0.0, 1.1.0 ve 1.2.0'ın çıktıları değişmez. Analizler `Codes/analiz_rev1.R` içinden, kapıdan sonra, `LIFE1_AE=1` bayrağıyla çalışır (`Codes/rev1_ae.R`); ara sonuçlar `R_Data ve Python Data/rev1/ae/` altındadır.
+
+1. Adımlar (`LIFE1_AE_ADIM`, varsayılan `kat,icfold,dep`):
+   - `kat`: birincil (1.) kat atamasının on katında kişi, hane, PHQ-8 pozitif sayısı, ağırlıklı nüfus payı ve ağırlıklı yaygınlık; son 12 ayda depresyon bildiren yetişkinlerin sayısı ve ağırlıklı payı (`Results/Rev1/ae_kat_bilesimi.csv`).
+   - `icfold`: gelir grubu sınırları (`gelir_bantlari_kur`, ağırlıklı bant payı %20, %40, %60 ve %80'e en yakın kesimler) ve gün sayılarının öncel ölçekleri (birincil analizde seçilen biçim, eğitim katının ağırlıklı SS'siyle) her eğitim katında yeniden hesaplanır ve değerlendirme katına uygulanır; M0, M1 ve M2 her katta birincil tohumlarla yeniden uydurulur. Kat başına önişlem değerleri `Results/Rev1/denetim/ae1_kat_onislemleri.csv`, uyum tanıları `denetim/ae1_cv_tanilari.csv`.
+   - `dep`: son 12 ayda depresyon bildirmeyen 12,058 yetişkin; M0 ve M1 bu yetişkinlerle sınırlanmış birincil katlarda yeniden uydurulur; tanılar `denetim/ae3_cv_tanilari.csv`.
+2. Seçim kuralı, eşleştirilmiş hane bootstrap tekrarları (B = 2000) ve AUC farkı birincil analizle aynıdır; bootstrap tekrarları analiz çerçevesinin hane indisleriyle alt kümeye sınırlanır.
+3. Çıktılar (`LIFE1_REV1_ASAMA=cikti`): Table R1-T7 ve R1-T8; `sayilar.json` → `rev1/ae`.

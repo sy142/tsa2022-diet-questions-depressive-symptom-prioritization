@@ -267,6 +267,43 @@ t_r1_t9 <- function(ra) {
            notlar = sprintf(not_metni, bicim_n(ra$B), r1_pozitif))
 }
 
+t_r1_t10 <- function(ae2) {
+  kb <- ae2$katlar
+  disp <- kb[, .(a = ifelse(is.na(kat), "All folds", as.character(kat)), b = bicim_n(n), c = bicim_n(hane), d = bicim_n(pozitif), e = bicim_sayi(agirlik_payi, 1), f = bicim_sayi(yayginlik, 2))]
+  setnames(disp, c("Fold", "Adults", "Households", "PHQ-8-positive adults", "Share of the weighted eligible population, %", "Weighted prevalence of PHQ-8 ≥ 10, %"))
+  r1_tablo(disp, "TableR1-T7_kat_bilesimi", "Table R1-T7. Composition of the ten household-blocked folds of the primary cross-validation assignment.",
+           notlar = "Folds of the first (primary) fold assignment, formed at the household level so that each evaluation fold contains only households absent from its training set. Counts are unweighted; shares and prevalence use the individual survey weight.")
+}
+
+ae_onislem_ozet <- function(ae1) {
+  kb <- ae1$kat_bilgi
+  oran <- c(kb$gun_prior_sd_yurume / sd_b_ana[["yurume"]], kb$gun_prior_sd_bisiklet / sd_b_ana[["bisiklet"]], kb$gun_prior_sd_spor / sd_b_ana[["spor"]])
+  list(gelir_ayni = all(kb$gelir_grubu_degisen == 0L), gelir_degisen_max = max(kb$gelir_grubu_degisen), gun_oran_min = min(oran), gun_oran_max = max(oran), gun_sapma_max_yuzde = 100 * max(abs(oran - 1)))
+}
+
+t_r1_t11 <- function(ae1, ae3) {
+  oz <- ae_onislem_ozet(ae1)
+  onislem_cumle <- if (oz$gelir_ayni) sprintf(" The recomputed boundaries equaled the whole-frame boundaries in all ten training folds, and the recomputed prior scales differed from the whole-frame values by at most %s%%.", bicim_sayi(oz$gun_sapma_max_yuzde, 1)) else
+    sprintf(" The recomputed boundaries moved up to %s adults per fold to another income group, and the recomputed prior scales differed from the whole-frame values by at most %s%%.", bicim_n(oz$gelir_degisen_max), bicim_sayi(oz$gun_sapma_max_yuzde, 1))
+  bas <- function(et) data.table(a = et, b = "", c = "", d = "", e = "")
+  satir <- function(et, fk, af, k) data.table(a = et, b = r1_ga(r1_sec(fk, k, 0.10)), c = r1_ga(r1_sec(fk, k, 0.20)), d = r1_ga(r1_sec(fk, k, 0.30)), e = r1_ga(af[karsilastirma == k], 3))
+  birincil_f <- fark_oz[olcu == "fark" & karsilastirma %in% c("M1 − M0", "M2 − M1"), .(karsilastirma, c, tahmin, alt, ust)]
+  birincil_a <- performans[olcu == "AUC" & model %in% c("M1 − M0", "M2 − M1"), .(karsilastirma = model, tahmin, alt, ust)]
+  disp <- rbind(bas("Primary analysis"),
+                satir("M1 − M0 (primary contrast)", birincil_f, birincil_a, "M1 − M0"), satir("M2 − M1", birincil_f, birincil_a, "M2 − M1"),
+                bas("Income groups and day-count prior scales computed within training folds"),
+                satir("M1 − M0", ae1$fark, ae1$auc_fark, "M1 − M0"), satir("M2 − M1", ae1$fark, ae1$auc_fark, "M2 − M1"),
+                bas(sprintf("Adults without self-reported depression in the previous 12 months (n = %s)", bicim_n(ae3$ozet$n))),
+                satir("M1 − M0", ae3$fark, ae3$auc_fark, "M1 − M0"))
+  grup_i <- c(1L, 4L, 7L)
+  setnames(disp, c("Analysis and contrast", "10% capacity", "20% capacity", "30% capacity", "Difference in weighted AUC (95% CI)"))
+  r1_tablo(disp, "TableR1-T8_ek_duyarlilik", "Table R1-T8. Sensitivity of the model contrasts to fold-specific preprocessing and to the exclusion of adults with self-reported depression.",
+           ust = list(degerler = c("Analysis and contrast", "Difference in detection yield per 1000 eligible adults (95% CI)", "Difference in weighted AUC (95% CI)"), genislik = c(1, 3, 1), dikey = c(1L, 5L)),
+           grup_satir = grup_i, girinti = setdiff(seq_len(nrow(disp)), grup_i), yatay = TRUE,
+           notlar = sprintf("First (primary) fold assignment. Within training folds: the income-group boundaries (weighted band shares closest to 20%%, 40%%, 60%% and 80%%) and the day-count prior scales (the form selected in the primary analysis, with the training-fold SD) were computed in each training fold and applied to its evaluation fold; M0, M1 and M2 were refitted in every fold with the primary seeds.%s Without self-reported depression: M0 and M1 refitted in the primary folds restricted to these adults (PHQ-8-positive, n = %s; weighted prevalence %s%%). Detection yield, selected %s adults per 1000 eligible adults; at 10%%, 20%% and 30%% capacity, 100, 200 and 300 of 1000 eligible adults are invited. 95%% CI, paired household bootstrap (%s replicates), conditional on fitted models and folds. AUC, area under the receiver operating characteristic curve.",
+                            onislem_cumle, bicim_n(ae3$ozet$pozitif), bicim_sayi(ae3$ozet$yayginlik, 2), r1_pozitif, bicim_n(B_boot)))
+}
+
 kayitlar <- function(x) unname(lapply(seq_len(nrow(x)), function(i) as.list(x[i])))
 
 rev1_sayilar_yaz <- function(rev1) {
@@ -322,6 +359,15 @@ rev1_sayilar_yaz <- function(rev1) {
               senaryolar = lapply(re$senaryolar, function(s) list(bilinmeyen_agirlik = s$bilinmeyen_agirlik, kesim_tl = as.list(s$kesim), pay = kayitlar(s$pay[, .(gelir5e, agirlikli_yuzde)]),
                                                                    ayni_grup = s$ayni, ayni_ya_da_komsu = s$ayni_komsu, D = kayitlar(s$D[, .(strateji, c, tahmin, alt, ust)]),
                                                                    fark = kayitlar(s$fark[, .(karsilastirma, c, tahmin, alt, ust, b_medyan)])))))
+  ae_d <- file.path(rev1_dizin$veri, "ae")
+  if (all(file.exists(file.path(ae_d, c("ae1_sonuc.rds", "ae2_sonuc.rds", "ae3_sonuc.rds"))))) {
+    ae1 <- readRDS(file.path(ae_d, "ae1_sonuc.rds")); ae2 <- readRDS(file.path(ae_d, "ae2_sonuc.rds")); ae3 <- readRDS(file.path(ae_d, "ae3_sonuc.rds"))
+    blok$ae <- list(katlar = kayitlar(ae2$katlar), depresyon = as.list(ae2$depresyon),
+                    icfold = list(fark = kayitlar(kap_sec(ae1$fark)[, .(karsilastirma, c, tahmin, alt, ust, b_medyan, B)]), auc_fark = kayitlar(ae1$auc_fark[, .(karsilastirma, tahmin, alt, ust, b_medyan)]),
+                                  kat_bilgi = kayitlar(ae1$kat_bilgi), onislem = ae_onislem_ozet(ae1)),
+                    depresyonsuz = list(ozet = as.list(ae3$ozet), fark = kayitlar(kap_sec(ae3$fark)[, .(karsilastirma, c, tahmin, alt, ust, b_medyan, B)]),
+                                        auc_fark = kayitlar(ae3$auc_fark[, .(karsilastirma, tahmin, alt, ust, b_medyan)])))
+  }
   kok$rev1 <- blok
   write_json(kok, yol, auto_unbox = TRUE, digits = NA, pretty = TRUE, null = "null", na = "null")
   rev1_log("sayilar.json: rev1 bloğu yazıldı")
@@ -342,6 +388,9 @@ rev1_ciktilar <- function(rev1) {
     fwrite(tk[, .(b, durum, n_satir, n_hane_tekil, dakika, rhat_max, diverjans_toplam, yeniden_uyum, auc_M0, auc_M1)], file.path(rev1_dizin$veri, "ra", "ra_tekrar_tanilari.csv"))
     fwrite(rev1$ra_yeni$tablo, file.path(rev1_dizin$sonuc, "TableR1-T6_refit_bootstrap_ozet.csv"))
   }
+  ae_d <- file.path(rev1_dizin$veri, "ae")
+  if (file.exists(file.path(ae_d, "ae2_sonuc.rds"))) t_r1_t10(readRDS(file.path(ae_d, "ae2_sonuc.rds")))
+  if (file.exists(file.path(ae_d, "ae1_sonuc.rds")) && file.exists(file.path(ae_d, "ae3_sonuc.rds"))) t_r1_t11(readRDS(file.path(ae_d, "ae1_sonuc.rds")), readRDS(file.path(ae_d, "ae3_sonuc.rds")))
   r1_tablo_bitir()
   rev1_sayilar_yaz(rev1)
   writeLines(c(capture.output(sessionInfo()), "", sprintf("CmdStan: %s (%s)", cmdstanr::cmdstan_version(), basename(cmdstanr::cmdstan_path()))), file.path(rev1_dizin$sonuc, "sessionInfo.txt"))

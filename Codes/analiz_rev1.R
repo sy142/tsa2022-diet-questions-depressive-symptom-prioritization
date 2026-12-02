@@ -4,7 +4,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 source("Codes/rev1_ortak.R")
-rev1_asamalar <- strsplit(Sys.getenv("LIFE1_REV1_ASAMA", if (Sys.getenv("LIFE1_RA") == "1" || Sys.getenv("LIFE1_RB") == "1") "kapi" else "kapi,rc,mas,rd,re,cikti"), ",", fixed = TRUE)[[1]]
+rev1_asamalar <- strsplit(Sys.getenv("LIFE1_REV1_ASAMA", if (Sys.getenv("LIFE1_RA") == "1" || Sys.getenv("LIFE1_RB") == "1" || Sys.getenv("LIFE1_AE") == "1") "kapi" else "kapi,rc,mas,rd,re,cikti"), ",", fixed = TRUE)[[1]]
 rev1_log("analiz_rev1.R başladı; aşamalar: ", paste(rev1_asamalar, collapse = ", "), "; R ", R.version.string, "; platform ", R.version$platform)
 
 source("Codes/rev1_kapi.R")
@@ -38,6 +38,13 @@ if (Sys.getenv("LIFE1_RB") == "1") {
   if ("esle" %in% rb_adim) rb_esle()
   if ("madde" %in% rb_adim) rb_madde_karsilastir()
   if ("perf" %in% rb_adim) rb_perf()
+}
+if (Sys.getenv("LIFE1_AE") == "1") {
+  source("Codes/rev1_ae.R", encoding = "UTF-8")
+  ae_adim <- strsplit(Sys.getenv("LIFE1_AE_ADIM", "kat,icfold,dep"), ",", fixed = TRUE)[[1]]
+  if ("kat" %in% ae_adim) saveRDS(ae_kat_bilesimi(), file.path(ae_dizin, "ae2_sonuc.rds"))
+  if ("icfold" %in% ae_adim) ae_icfold()
+  if ("dep" %in% ae_adim) ae_depresyon()
 }
 if ("rb_dondur" %in% rev1_asamalar) {
   rev1$rb$donuk <- rb_dondur()
